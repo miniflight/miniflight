@@ -47,6 +47,8 @@ python -m target.aigp.simulator vq2.r2 --controller zero
 ```
 
 Targets select the build and track and launch straight into the arena.
+For the current stock VQ2 MonoRace pilot and setup from a clone, see
+[MonoRace on stock VQ2](../../examples/aigp/vq2-monorace/).
 For stock VQ2 Track Practice, see the [VQ2 checkpoint](../../examples/aigp/vq2-sub20/).
 It includes a clean **19.928 s** lap using camera, IMU and a carried map. The
 ten-run repeat had one clean sub-20 lap.
