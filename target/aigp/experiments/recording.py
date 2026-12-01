@@ -4,6 +4,7 @@ import base64
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict
 from enum import Enum, auto
+import gzip
 import json
 from pathlib import Path
 from threading import Lock
@@ -79,8 +80,13 @@ def _read_header(source):
     return header
 
 
+def open_trace(path):
+    path = Path(path)
+    return gzip.open(path, "rt") if path.suffix == ".gz" else path.open()
+
+
 def read_metadata(path):
-    with Path(path).open() as source:
+    with open_trace(path) as source:
         header = _read_header(source)
     return header["metadata"] if header.get("format") in (1, 2, 3) else header
 
