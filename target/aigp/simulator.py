@@ -117,7 +117,9 @@ class AIGPSimulator:
                         raise TypeError("create a BaseController that supports the selected target")
                     self.phase = RolloutPhase.CONTROLLER_READY
                 now = self.clock.monotonic()
-                self.read_race(race_reader.poll())
+                checked_at = self.read_race(race_reader.poll())
+                if checked_at is not None:
+                    now = checked_at
                 race_phase = self.race_phase
                 if race_phase is not RacePhase.FINISHED and process is not None and (exit_code := process.poll()) is not None:
                     raise RuntimeError(f"simulator exited with status {exit_code}")
@@ -150,7 +152,7 @@ class AIGPSimulator:
                 checked_at = self.read_race(race_reader.poll())  # A slow controller cannot hide a new invalidation.
                 if self.race_phase is RacePhase.FINISHED:
                     raise StopIteration
-                if self.race_phase is not RacePhase.RUNNING:
+                if checked_at is None:
                     return
                 if command is None or feedback is None:
                     if self.arm_phase is ArmPhase.ARM_REQUESTED:
