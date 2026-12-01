@@ -8,7 +8,7 @@ from pathlib import Path
 
 from miniflight.position import PositionConfig
 from miniflight.replay import Calls
-from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, packet_data, read_metadata
+from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, open_trace, packet_data, read_metadata
 from target.aigp.native import sha256
 
 
@@ -28,7 +28,7 @@ def replay(path, *, client_type=ProcessClient, wrap_controller=None):
     outcome = {}
     def recorded_calls():
         outgoing, wire_format = [], WireFormat.CALLS_ONLY
-        with path.open() as source:
+        with open_trace(path) as source:
             for row in map(json.loads, source):
                 if row["event"] == "outgoing":
                     outgoing.append(row["wire"])

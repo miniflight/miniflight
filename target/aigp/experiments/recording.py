@@ -94,7 +94,7 @@ def read_metadata(path):
 def read_course(path):
     """Recover the immutable native course transfer from a recorded input batch."""
     decoder = mavlink.MAVLink(None)
-    with Path(path).open() as source:
+    with open_trace(path) as source:
         _read_header(source)
         telemetry = next(row["telemetry"] for row in map(json.loads, source) if row["event"] == "update")
     packets = []
@@ -360,7 +360,7 @@ def replay(create, path, signals=None):
     """Replay input batches through Vehicle and controller; runtime lifecycle is not replayed."""
     updates, phase, controller = 0, ControllerPhase.WAITING_FOR_INIT, None
     client = ReplayClient()
-    with Path(path).open() as source, ExitStack() as cleanup:
+    with open_trace(path) as source, ExitStack() as cleanup:
         if _read_header(source).get("format") != 3:
             raise ValueError("older recordings lack native race state; use their recorded controller API")
         vehicle.bind(client)
