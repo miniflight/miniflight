@@ -141,6 +141,7 @@ def main():
                 raise OSError("Less than 5 GiB free; stopping the recording loop")
             index += 1
             trace = output / f"trial-{index:05d}.jsonl"
+            reset_trace = trace.with_suffix(".reset.jsonl.gz")
             row = dict(trial=index, trace=str(trace.resolve()), native_pid=args.native_pid if process is None else process.pid, native_path=str(native_path.resolve()),
                        reference_sha256=reference_hash, harness_sha256=sha256(Path(__file__)), finish_before_s=args.finish_before, started_at=time.monotonic())
             write_snapshot(output / "current.json", dict(trace=row["trace"], ledger=str(ledger_path.resolve())))
@@ -150,7 +151,7 @@ def main():
             try:
                 if sha256(args.reference) != reference_hash:
                     raise ValueError("reference changed during the experiment")
-                with recording(trace.with_suffix(".reset.jsonl"), dict(row, process="reset", course=[packet_data(packet) for packet in course_packets])) as record:
+                with recording(reset_trace, dict(row, process="reset", course=[packet_data(packet) for packet in course_packets])) as record:
                     calls, reset = Calls(record), None
                     client = ProcessClient(calls, camera_port=None)
                     try:
@@ -174,7 +175,7 @@ def main():
             finally:
                 signal.alarm(0)
             try:
-                row["replay"] = [replay(path) for path in (trace.with_suffix(".reset.jsonl"), trace) if path.exists()]
+                row["replay"] = [replay(path) for path in (reset_trace, trace) if path.exists()]
             except BaseException as error:
                 row.update(replay_error=dict(type=type(error).__name__, message=str(error)))
                 row.setdefault("failed_phase", "verifying")

@@ -168,7 +168,7 @@ disconnect and terminal outcomes. Camera input retains the native JPEG datagrams
 No sockets are opened and no simulator is launched during replay:
 
 ```sh
-python -m target.aigp.experiments.process_replay path/to/trial-00001.reset.jsonl path/to/trial-00001.jsonl
+python -m target.aigp.experiments.process_replay path/to/trial-00001.reset.jsonl.gz path/to/trial-00001.jsonl
 ```
 
 Commands are compared at the Target interface and, when `outgoing` records exist,
