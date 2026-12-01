@@ -20,7 +20,7 @@ from miniflight.replay import Calls
 from target.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
 from target.aigp.controllers.r1_motors import Controller as MotorGates
 from target.aigp.controllers import load_controller
-from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, recording
+from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
 from target.aigp.experiments.r1_signals import motor_signals, r1_signals
 from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, sha256
 from target.aigp.simulator import AIGPSimulator
@@ -131,7 +131,7 @@ def check(name, trace, result, client, camera, record_frames):
     if camera and (frame is None or frame.bgr.shape != (360, 640, 3) or frame.bgr.dtype.name != "uint8"
                    or frame.bgr.flags.writeable):
         raise AssertionError("native R1 did not expose a 640 by 360 BGR camera image")
-    with trace.open() as source:
+    with open_trace(trace) as source:
         rows = [row for line in source if (row := json.loads(line))["event"] in ("arm_request", "telemetry", "sent")]
     requests = [row for row in rows if row["event"] == "arm_request"]
     if [row["armed"] for row in requests] != [True, False]:
