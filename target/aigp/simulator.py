@@ -147,7 +147,7 @@ class AIGPSimulator:
                 now = self.clock.monotonic()
                 state = self.vehicle.state
                 feedback = None if state is None else state.rate_feedback
-                self.read_race(race_reader.poll())  # A slow controller cannot hide a new invalidation.
+                checked_at = self.read_race(race_reader.poll())  # A slow controller cannot hide a new invalidation.
                 if self.race_phase is RacePhase.FINISHED:
                     raise StopIteration
                 if self.race_phase is not RacePhase.RUNNING:
@@ -158,7 +158,7 @@ class AIGPSimulator:
                     if now >= startup_deadline:
                         raise TimeoutError("controller did not receive its required startup telemetry")
                     return
-                feedback_age = now - feedback.received_at
+                feedback_age = checked_at - feedback.received_at
                 if feedback_age > self.timeout:
                     if feedback_age < self.imu_loss_timeout:
                         return
@@ -208,13 +208,14 @@ class AIGPSimulator:
                 raise RuntimeError(f"native race is invalid: {state}")
             if previous is not None and previous.started and (not state.started or state.active_gate_index < previous.active_gate_index):
                 raise RuntimeError("native race reset during control")
-        if (self.status is not None and self.status.phase is RacePhase.RUNNING
-                and self.clock.monotonic() - self.status.received_at > self.race_status_timeout):
+        checked_at = self.clock.monotonic() if self.race_phase is RacePhase.RUNNING else None
+        if checked_at is not None and checked_at - self.status.received_at > self.race_status_timeout:
             raise TimeoutError("native race state is stale")
         if self.status is not None and self.status.started and self.finish_before is not None:
             race_time = self.status.finish_time_seconds if self.status.completed else self.status.time_seconds
             if race_time >= self.finish_before or (self.status.completed and race_time < 0):
                 raise TimeoutError(f"native finish must be before {self.finish_before:g}s")
+        return checked_at
 
     def stop(self):
         if self.arm_phase is not ArmPhase.ARM_REQUESTED:
