@@ -208,7 +208,7 @@ class AIGPSimulator:
                 raise RuntimeError(f"native race is invalid: {state}")
             if previous is not None and previous.started and (not state.started or state.active_gate_index < previous.active_gate_index):
                 raise RuntimeError("native race reset during control")
-        if (self.status is not None and self.status.started
+        if (self.status is not None and self.status.phase is RacePhase.RUNNING
                 and self.clock.monotonic() - self.status.received_at > self.race_status_timeout):
             raise TimeoutError("native race state is stale")
         if self.status is not None and self.status.started and self.finish_before is not None:
