@@ -58,7 +58,7 @@ def read_frame(data):
 def recording(path, metadata=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", buffering=1) as output:
+    with open_trace(path, "xt") as output:
         lock = Lock()
         def record(**row):
             line = json.dumps(dict(host_time=time.monotonic(), **row)) + "\n"
@@ -80,9 +80,11 @@ def _read_header(source):
     return header
 
 
-def open_trace(path):
+def open_trace(path, mode="rt"):
     path = Path(path)
-    return gzip.open(path, "rt") if path.suffix == ".gz" else path.open()
+    if path.suffix == ".gz":
+        return gzip.open(path, mode, compresslevel=1)
+    return path.open(mode, buffering=1 if mode == "xt" else -1)
 
 
 def read_metadata(path):
