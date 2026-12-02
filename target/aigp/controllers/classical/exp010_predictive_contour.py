@@ -30,4 +30,9 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     constraints = np.vstack((np.eye(n+1), gate/row_norm[:, None]))
     lower = np.r_[np.r_[low.ravel(), 0.]*scale, np.full(len(gate), -np.inf)]
     upper = np.r_[np.r_[high.ravel(), np.inf]*scale, np.r_[room-offset, room+offset]/row_norm]
-    return constraints, lower, upper
+    rho = .4
+    system = quadratic/np.outer(scale, scale) + rho*constraints.T@constraints
+    factor = cho_factor(system, check_finite=False)
+    fixed = cho_solve(factor, -np.r_[linear, 0.]/scale, check_finite=False)
+    step = cho_solve(factor, rho*constraints.T, check_finite=False)
+    return fixed, step
