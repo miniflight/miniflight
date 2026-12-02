@@ -118,10 +118,13 @@ def acceleration_control(config: PositionConfig, acceleration: Vector3,
 
 
 def collective_thrust(config: PositionConfig, force: float) -> float:
+    """Convert nonnegative thrust per unit mass (m/s²) to a normalized command."""
+    if not math.isfinite(force) or force < 0:
+        raise ValueError("specific thrust must be finite and nonnegative")
     thrust = config.hover_thrust + (force - GRAVITY) / config.thrust_acceleration
     if config.thrust_curve is not None:
         linear, quadratic = config.thrust_curve
         if not all(math.isfinite(k) and k >= 0 for k in (linear, quadratic)) or linear + quadratic == 0:
             raise ValueError("thrust curve requires nonnegative finite coefficients and positive force")
-        thrust = 2 * force / (linear + math.sqrt(linear * linear + 4 * quadratic * force))
+        thrust = 0.0 if force == 0 else 2 * force / (linear + math.sqrt(linear * linear + 4 * quadratic * force))
     return max(0.0, min(1.0, thrust))
