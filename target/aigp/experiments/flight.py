@@ -19,7 +19,7 @@ from miniflight.reference import sample_motion, sample_values
 from miniflight.replay import Calls
 from target.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
 from target.aigp.controllers.r1_motors import Controller as MotorGates
-from target.aigp.controllers import load_controller
+from target.aigp.controllers import BaseController, load_controller
 from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
 from target.aigp.experiments.r1_signals import motor_signals, r1_signals
 from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, sha256
@@ -28,6 +28,10 @@ from target.aigp.simulator import AIGPSimulator
 
 CONTROLLERS = ("r1_gates", "r1_body_rates", "r1_beautiful", "r1_motors")
 ROOT = BASE.parents[1]
+
+
+def controller_sources(controller):
+    return sorted({Path(inspect.getfile(base)) for base in controller.__mro__ if issubclass(base, BaseController)})
 
 
 def flight_controller(name, reference=None, position_config=None, integral_gain=0.0):
@@ -74,7 +78,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
                     reference=None if reference is None else dict(path=str(reference.resolve()), sha256=sha256(reference), duration_s=reference_duration),
                     revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     sources={path: sha256(ROOT / path) for path in sources if (ROOT / path).is_file()})
-    for source in (inspect.getfile(load_controller(name)), *extra_sources):
+    for source in (*controller_sources(load_controller(name)), *extra_sources):
         path = Path(source).resolve()
         key = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
         metadata["sources"][key] = sha256(path)
