@@ -49,7 +49,14 @@ def get_available_controllers():
 
 
 def load_controller(name):
-    module = name if "." in name else f"target.aigp.controllers.{name}"
+    available = get_available_controllers()
+    if "." not in name and name not in available:
+        matches = [module for module in available if module.rsplit(".", 1)[-1] == name]
+        if len(matches) > 1:
+            raise ValueError(f"Ambiguous controller {name!r}. Choose one of {', '.join(matches)}")
+        if matches:
+            name = matches[0]
+    module = f"{__name__}.{name}" if name in available or "." not in name else name
     controller = getattr(importlib.import_module(module), "Controller", None)
     if not isinstance(controller, type) or not issubclass(controller, BaseController):
         raise TypeError(f"{module} must export Controller(BaseController)")
