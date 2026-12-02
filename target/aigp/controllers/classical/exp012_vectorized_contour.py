@@ -112,4 +112,9 @@ class Controller(PredictiveContour):
             np.interp(mid, self.previous_moves[0], col) for col in self.previous_moves[1].T]).ravel()
         moves, self.horizon_slack, self.predicted_crossings = constrained_moves(
             cost, passage.reshape(-1, n+1), room.ravel(), low, high, tangent[-1]@x[-1, :3, 1:], prior, initial)
-        return super().horizon(position, velocity, attitude, gyro, baseline)
+        self.previous_moves = mid, moves
+        requested = nominal[0] + scale*moves[0]
+        current_flow = attitude.inv().apply(velocity)
+        realized = np.array([0., 0., GRAVITY])-attitude.apply(coeff*current_flow*abs(current_flow)+[0., 0., requested[3]])
+        self.target = p[0], node_v[0], realized
+        return BodyRates(*((requested[:3]-bias)/gain), collective_thrust(self.config, max(0., requested[3])))
