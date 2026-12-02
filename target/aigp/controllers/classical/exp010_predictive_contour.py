@@ -120,4 +120,12 @@ class _Controller(AxialDrag):
             half_area = self.rate_lag * (1. - np.sqrt(decay))
             rate[:, 0] += node_rates[i]
             move[:3, 0] = rates[i]
+            mid_angle = angle + R @ (half_area[:, None]*rate + (.5*h-half_area)[:, None]*move[:3])
+            mid_angle[:, 0] -= rotation_half[i]
+            drag_gain = (R * (2.*np.asarray(self.config.body_resistance_per_m)*abs(flow[i]))) @ R.T
+            force_gain = thrust[i]*skew(R[:, 2]) + skew(drag[i]) - drag_gain @ skew(speeds[i])
+            acceleration = force_gain @ mid_angle - drag_gain @ v - R[:, 2, None]*move[3]
+            state = np.vstack((p+h*v+.5*h*h*acceleration, v+h*acceleration,
+                               angle+R @ (area[:, None]*rate + (h-area)[:, None]*move[:3]),
+                               decay[:, None]*rate + (1.-decay)[:, None]*move[:3]))
         return baseline
