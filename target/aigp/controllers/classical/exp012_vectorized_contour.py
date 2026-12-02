@@ -67,4 +67,12 @@ class Controller(PredictiveContour):
         action = np.empty((blocks, 3, 4))
         action[:, :, :3] = (force_gain @ R)*(.5*h[:, None]-half_area)[:, None, :]
         action[:, :, 3] = -down
+        initial_rate = node_rates[:-1]
+        bias_angle = (R @ (half_area*initial_rate+(.5*h[:, None]-half_area)*rates)[:, :, None])[:, :, 0] - half_delta
+        bias_acc = (force_gain @ bias_angle[:, :, None])[:, :, 0]
+        A = np.broadcast_to(np.eye(12), (blocks, 12, 12)).copy()
+        B = np.zeros((blocks, 12, 4))
+        A[:, :3, 3:6] += h[:, None, None]*np.eye(3)
+        A[:, :3] += .5*h[:, None, None]**2*derivative
+        A[:, 3:6] += h[:, None, None]*derivative
         return super().horizon(position, velocity, attitude, gyro, baseline)
