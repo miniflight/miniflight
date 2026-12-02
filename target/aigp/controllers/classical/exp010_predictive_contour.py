@@ -168,4 +168,11 @@ class _Controller(AxialDrag):
             return baseline
         stamp, position, velocity, angles = self.measurement
         attitude = Rotation.from_euler('xyz', angles)
+        client = getattr(self, 'client', None)
+        history = client().history if client is not None else ()
+        gyro = np.zeros(3)
+        if history:
+            gyro = history[-1][4:7]
+        elif self.previous_attitude is not None and stamp > self.previous_attitude[0]:
+            gyro = (self.previous_attitude[1].inv()*attitude).as_rotvec()/(stamp-self.previous_attitude[0])
         return baseline
