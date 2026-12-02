@@ -35,4 +35,8 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     factor = cho_factor(system, check_finite=False)
     fixed = cho_solve(factor, -np.r_[linear, 0.]/scale, check_finite=False)
     step = cho_solve(factor, rho*constraints.T, check_finite=False)
-    return fixed, step
+    initial = np.clip(initial, low.ravel(), high.ravel())
+    slack = max(0., np.max(abs(matrix@initial+offset)-room))
+    projected = constraints @ (np.r_[initial, slack]*scale)
+    dual = np.zeros_like(projected)
+    return projected, dual
