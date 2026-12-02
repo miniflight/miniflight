@@ -13,3 +13,11 @@ The clocked experiments take a trajectory, a vehicle configuration, a body-rate 
 - [exp009](exp009_progress_reference.py) follows projected progress with zero schedule correction.
 - [exp010](exp010_predictive_contour.py) computes body rates and collective against the next two aperture constraints on the whole-course reference.
 - [exp012](exp012_vectorized_contour.py) batches the exp010 calculation for a latency comparison.
+
+Stock VQ2 Practice batches on the 18.728 s reference counted every attempt, including resets. A clean lap requires 17 gate credits and zero contacts.
+
+| Version and plan SHA prefix | Attempts | Powered | Clean | Best clean lap |
+| --- | ---: | ---: | ---: | ---: |
+| exp010, `cf4cc725` | 10 | 10 | 2 | 18.729 s |
+| exp010, `1b8d1b07`, calibrated collective | 20 | 19 | 8 | 18.773 s |
+| exp012, `1b8d1b07`, calibrated collective | 6 | 5 | 0 | — |
