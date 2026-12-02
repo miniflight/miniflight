@@ -5,3 +5,12 @@ The [Python controller](../../controllers/classical/exp010_predictive_contour.py
 The `inputs/` directory contains the exact map, racing line, pose trajectory and body-rate calibration from those starts. Git LFS stores the files. The NPZ files contain NumPy arrays and load with `allow_pickle=False`.
 
 The runner supplies an `estimate` function returning device time in seconds, NED position in metres, NED velocity in metres per second and body roll, pitch and yaw in radians.
+
+From the repository root, load the frozen calibration.
+```python
+import json
+from pathlib import Path
+import numpy as np
+data = Path("target/aigp/experiments/exp010_vq2/inputs")
+rates = json.loads((data / "rate-fit.json").read_text())["axes"]
+```
