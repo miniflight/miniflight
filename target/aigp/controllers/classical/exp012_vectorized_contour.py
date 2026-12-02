@@ -106,4 +106,10 @@ class Controller(PredictiveContour):
         passage[:, :, 0] += (frame@(p[at]-self.centers[gates])[:, :, None])[:, 1:, 0]
         room = self.aperture - self.half_depth*abs(slope)
         cost = np.vstack((stage_costs.reshape(-1, n+1), (passage/room.clip(.05)[:, :, None]).reshape(-1, n+1)))
+        prior = (np.r_[gain*np.array([baseline.roll_rate, baseline.pitch_rate, baseline.yaw_rate])+bias,
+                       self.force(baseline.thrust)] - nominal[0])/scale
+        initial = np.zeros(n) if self.previous_moves is None else np.column_stack([
+            np.interp(mid, self.previous_moves[0], col) for col in self.previous_moves[1].T]).ravel()
+        moves, self.horizon_slack, self.predicted_crossings = constrained_moves(
+            cost, passage.reshape(-1, n+1), room.ravel(), low, high, tangent[-1]@x[-1, :3, 1:], prior, initial)
         return super().horizon(position, velocity, attitude, gyro, baseline)
