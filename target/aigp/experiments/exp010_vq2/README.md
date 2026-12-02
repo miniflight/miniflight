@@ -11,6 +11,12 @@ From the repository root, load the frozen calibration.
 import json
 from pathlib import Path
 import numpy as np
+from miniflight.position import PositionConfig
+from target.aigp.controllers import load_controller
+
 data = Path("target/aigp/experiments/exp010_vq2/inputs")
 rates = json.loads((data / "rate-fit.json").read_text())["axes"]
+with np.load(data / "plan.npz", allow_pickle=False) as plan:
+    config = PositionConfig(**json.loads(str(plan["config"])))
+controller = load_controller("exp010_predictive_contour")(data / "plan.npz", config, rates, estimate)
 ```
