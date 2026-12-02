@@ -11,3 +11,11 @@ from target.aigp.controllers.classical.exp007_axial_drag import Controller as Ax
 def skew(v):
     x, y, z = v
     return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+
+
+def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
+    """Minimize contour, lag and control effort with hard actuator bounds and one aperture slack in metres."""
+    matrix, offset = passage[:, 1:], passage[:, 0]
+    hessian = cost[:, 1:].T @ cost[:, 1:] + .18*np.eye(len(initial))
+    linear = cost[:, 1:].T @ cost[:, 0] - .12*progress
+    return hessian, linear
