@@ -39,4 +39,9 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     slack = max(0., np.max(abs(matrix@initial+offset)-room))
     projected = constraints @ (np.r_[initial, slack]*scale)
     dual = np.zeros_like(projected)
-    return projected, dual
+    for _ in range(40):
+        solution = fixed + step @ (projected-dual)
+        proposal = constraints@solution + dual
+        projected = np.clip(proposal, lower, upper)
+        dual = proposal - projected
+    return solution / scale
