@@ -73,7 +73,14 @@ class _Controller(BaseController[BodyRates]):
                                 options={"xatol": 1.e-4}).x
         return min((lo, phase, hi), key=squared_error)
 
-    def update(self, measurement):
+    def update(self, telemetry, frames, race_state) -> BodyRates | None:
+        if race_state is None or not race_state.started:
+            return None
+        if race_state.completed:
+            return BodyRates(0., 0., 0., 0.)
+        measurement = self.estimate()
+        if measurement is None:
+            return None
         stamp, position, velocity, attitude = measurement
         position, velocity = np.asarray(position), np.asarray(velocity)
         if self.last_stamp is None:
