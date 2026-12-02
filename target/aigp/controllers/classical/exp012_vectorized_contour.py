@@ -90,4 +90,12 @@ class Controller(PredictiveContour):
         states = np.empty((blocks+1, 12, n+1))
         states[0] = 0.
         states[0, :, 0] = np.r_[position-p[0], velocity-node_v[0], (attitude*node_rot[0].inv()).as_rotvec(), gyro-initial_rate[0]]
+        for i in range(blocks):
+            states[i+1] = A[i] @ states[i]
+            states[i+1, :, 0] += b[i]
+            states[i+1, :, 1+4*i:5+4*i] += B[i]
+
+        contour = np.eye(3) - .85*tangent[:, :, None]*tangent[:, None, :]
+        x = states[1:]
+        stage_costs = np.sqrt(h)[:, None, None]*np.concatenate((2.*contour@x[:, :3], .40*x[:, 3:6], .65*x[:, 6:9]), axis=1)
         return super().horizon(position, velocity, attitude, gyro, baseline)
