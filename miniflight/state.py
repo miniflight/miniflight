@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
+from math import dist
 from typing import NamedTuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -46,6 +47,14 @@ class ImuSample(NamedTuple):
     received_at: float  # host monotonic seconds
     acceleration: tuple[float, float, float]  # FRD specific force, m/s²
     gyro: tuple[float, float, float]  # FRD rad/s from the same measurement
+
+
+def reject_acceleration_spike(sample: ImuSample, first, second, limit: float) -> ImuSample:
+    """Compare specific force with the two preceding raw readings, in m/s²."""
+    if not 0. < limit < float("inf"):
+        raise ValueError("acceleration residual limit must be positive and finite")
+    median = tuple(sorted(axis)[1] for axis in zip(first, second, sample.acceleration, strict=True))
+    return sample._replace(acceleration=median) if dist(sample.acceleration, median) > limit else sample
 
 
 class ImuIncrement(NamedTuple):
