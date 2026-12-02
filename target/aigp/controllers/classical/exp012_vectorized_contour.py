@@ -59,4 +59,12 @@ class Controller(PredictiveContour):
         decay = np.exp(-h[:, None]/self.rate_lag)
         area = self.rate_lag*(1.-decay)
         half_area = self.rate_lag*(1.-np.sqrt(decay))
+        # Assemble the affine block dynamics for all intervals, then propagate the measurement and decision columns.
+        derivative = np.zeros((blocks, 3, 12))
+        derivative[:, :, 3:6] = -drag_gain
+        derivative[:, :, 6:9] = force_gain
+        derivative[:, :, 9:] = (force_gain @ R)*half_area[:, None, :]
+        action = np.empty((blocks, 3, 4))
+        action[:, :, :3] = (force_gain @ R)*(.5*h[:, None]-half_area)[:, None, :]
+        action[:, :, 3] = -down
         return super().horizon(position, velocity, attitude, gyro, baseline)
