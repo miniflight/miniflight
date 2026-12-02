@@ -98,4 +98,12 @@ class Controller(PredictiveContour):
         contour = np.eye(3) - .85*tangent[:, :, None]*tangent[:, None, :]
         x = states[1:]
         stage_costs = np.sqrt(h)[:, None, None]*np.concatenate((2.*contour@x[:, :3], .40*x[:, 3:6], .65*x[:, 6:9]), axis=1)
+        at = np.searchsorted(nodes, self.crossing_times[gates])
+        frame = self.frames[gates].transpose(0, 2, 1)
+        local_v = (frame @ node_v[at, :, None])[:, :, 0]
+        slope = local_v[:, 1:]/local_v[:, :1].clip(.1)
+        passage = (frame[:, 1:] - slope[:, :, None]*frame[:, :1]) @ states[at, :3]
+        passage[:, :, 0] += (frame@(p[at]-self.centers[gates])[:, :, None])[:, 1:, 0]
+        room = self.aperture - self.half_depth*abs(slope)
+        cost = np.vstack((stage_costs.reshape(-1, n+1), (passage/room.clip(.05)[:, :, None]).reshape(-1, n+1)))
         return super().horizon(position, velocity, attitude, gyro, baseline)
