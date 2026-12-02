@@ -79,4 +79,7 @@ class _Controller(BaseController[BodyRates]):
             target_velocity - velocity + self.config.position_gain * (point - position))
         nominal = self.orientation(phase)
         feedforward = np.array([np.interp(phase, self.pose_times, rate) for rate in self.rates.T])
+        # The observer uses this index to associate images. Flight follows phase.
+        self.gate_cursor = min(int(np.searchsorted(self.crossing_times, phase)), len(self.crossing_times) - 1)
+        self.target = point, target_velocity, request
         return command(self.config, request, velocity, attitude, nominal, feedforward, self.calibration)
