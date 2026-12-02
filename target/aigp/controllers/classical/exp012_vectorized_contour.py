@@ -30,4 +30,11 @@ class Controller(PredictiveContour):
         half_delta = (mid_rot * node_rot[:-1].inv()).as_rotvec()
         all_rates = np.stack([np.interp(times, self.pose_times, col) for col in self.rates.T], axis=1)
         node_rates, rates = all_rates[:blocks+1], all_rates[blocks+1:]
+
+        # Sample every spline abscissa once per derivative. The gate tangents are unregistered in exp010.
+        p = self.curve(nodes, 0)
+        v = self.curve(times, 1)
+        acc = self.curve(mid, 2)
+        tangent = v[1:blocks+1].copy()
+        tangent /= np.linalg.norm(tangent, axis=1, keepdims=True).clip(1.e-8)
         return super().horizon(position, velocity, attitude, gyro, baseline)
