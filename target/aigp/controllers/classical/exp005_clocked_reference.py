@@ -9,7 +9,13 @@ from scipy.spatial.transform import Rotation, Slerp
 from miniflight.position import BodyRates, GRAVITY, quadratic_resistance
 
 
-def command(config, body, up, target, rate, calibration):
+def command(config, body, up, down, nominal, rate, calibration):
+    original = nominal.as_matrix()[:, 2]
+    norm = np.linalg.norm(down)
+    down = down / norm if norm > 0. else original
+    axis = np.cross(original, down)
+    size = np.linalg.norm(axis)
+    target = Rotation.from_rotvec(axis * np.arctan2(size, original @ down) / max(1.e-12, size)) * nominal
     error = body.inv() * target
     omega = config.attitude_gain * error.as_rotvec() + error.apply(rate)
     gain, bias, limit = calibration
