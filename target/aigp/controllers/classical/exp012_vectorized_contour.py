@@ -37,4 +37,12 @@ class Controller(PredictiveContour):
         acc = self.curve(mid, 2)
         tangent = v[1:blocks+1].copy()
         tangent /= np.linalg.norm(tangent, axis=1, keepdims=True).clip(1.e-8)
+        for values, query, order in ((p, nodes, 0), (v, times, 1), (acc, mid, 2)):
+            early = query < self.crossing_times[0]
+            if early.any():
+                values[early] += self.registration(query[early], order)
+        node_v, speeds = v[:blocks+1], v[blocks+1:]
+        flow = mid_rot.inv().apply(speeds)
+        coeff = np.asarray(self.config.body_resistance_per_m)
+        drag = mid_rot.apply(coeff*flow*abs(flow))
         return super().horizon(position, velocity, attitude, gyro, baseline)
