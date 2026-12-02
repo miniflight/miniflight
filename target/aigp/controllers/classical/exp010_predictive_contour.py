@@ -111,4 +111,13 @@ class _Controller(AxialDrag):
         state[:, 0] = np.r_[position - self.reference(self.phase, 0), velocity - self.reference(self.phase, 1),
                             (attitude * ref_rotation.inv()).as_rotvec(), gyro - node_rates[0]]
         costs, planes, room = [], [], []
+        for i, (h, time, R) in enumerate(zip(step, nodes[1:], rotations)):
+            move = np.zeros((4, n + 1))
+            move[:, 1+4*i:5+4*i] = np.diag(scale)
+            p, v, angle, rate = np.split(state, 4)
+            decay = np.exp(-h / self.rate_lag)
+            area = self.rate_lag * (1. - decay)
+            half_area = self.rate_lag * (1. - np.sqrt(decay))
+            rate[:, 0] += node_rates[i]
+            move[:3, 0] = rates[i]
         return baseline
