@@ -9,7 +9,9 @@ from scipy.spatial.transform import Rotation, Slerp
 from miniflight.position import BodyRates, GRAVITY, quadratic_resistance
 
 
-def command(config, body, up, omega, calibration):
+def command(config, body, up, target, rate, calibration):
+    error = body.inv() * target
+    omega = config.attitude_gain * error.as_rotvec() + error.apply(rate)
     gain, bias, limit = calibration
     vertical = body.as_matrix()[2, 2]
     if vertical <= 0.:
