@@ -73,7 +73,8 @@ class _Controller(BaseController[BodyRates]):
                                 options={"xatol": 1.e-4}).x
         return min((lo, phase, hi), key=squared_error)
 
-    def update(self, stamp, position, velocity, attitude):
+    def update(self, measurement):
+        stamp, position, velocity, attitude = measurement
         position, velocity = np.asarray(position), np.asarray(velocity)
         if self.last_stamp is None:
             self.last_stamp = stamp
