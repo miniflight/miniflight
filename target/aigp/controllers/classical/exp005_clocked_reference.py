@@ -73,7 +73,11 @@ class _Controller(BaseController[BodyRates]):
                                 options={"xatol": 1.e-4}).x
         return min((lo, phase, hi), key=squared_error)
 
-    def update(self, phase, position, velocity, attitude):
+    def update(self, stamp, position, velocity, attitude):
+        stamp = max(stamp, self.last_stamp)
+        self.phase = min(self.finish, self.phase + (stamp - self.last_stamp))
+        phase = self.phase
+        self.last_stamp = stamp
         point, target_velocity, acceleration = (self.reference(phase, i) for i in range(3))
         request = acceleration + self.config.velocity_gain * (
             target_velocity - velocity + self.config.position_gain * (point - position))
