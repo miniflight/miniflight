@@ -9,7 +9,14 @@ from scipy.spatial.transform import Rotation, Slerp
 from miniflight.position import BodyRates, GRAVITY, quadratic_resistance
 
 
-def command(config, body, up, down, nominal, rate, calibration):
+def command(config, acceleration, velocity, attitude, nominal, rate, calibration):
+    body = Rotation.from_euler("xyz", attitude)
+    drag = body.apply(quadratic_resistance(body.inv().apply(velocity), config.body_resistance_per_m))
+    up = max(0., GRAVITY - np.clip(acceleration[2], -config.max_acceleration, config.max_acceleration) - drag[2])
+    horizontal = acceleration[:2] + drag[:2]
+    bound = min(config.max_horizontal_acceleration or config.max_acceleration, up * np.tan(config.max_tilt))
+    horizontal *= min(1., bound / max(1.e-9, np.linalg.norm(horizontal)))
+    down = np.r_[-horizontal, up]
     original = nominal.as_matrix()[:, 2]
     norm = np.linalg.norm(down)
     down = down / norm if norm > 0. else original
