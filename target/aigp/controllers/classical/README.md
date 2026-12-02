@@ -21,3 +21,6 @@ Stock VQ2 Practice batches on the 18.728 s reference counted every attempt, incl
 | exp010, `cf4cc725` | 10 | 10 | 2 | 18.729 s |
 | exp010, `1b8d1b07`, calibrated collective | 20 | 19 | 8 | 18.773 s |
 | exp012, `1b8d1b07`, calibrated collective | 6 | 5 | 0 | — |
+| exp010, `1b8d1b07`, paired IMU impulse filter | 8 | 7 | 3 | 18.756 s |
+| exp010, `1b8d1b07`, extra gate-edge observations | 8 | 8 | 3 | 18.746 s |
+| exp010, `1b8d1b07`, both sensor changes | 10 | 10 | 3 | 18.720 s |
