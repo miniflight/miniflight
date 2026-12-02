@@ -82,4 +82,12 @@ class Controller(PredictiveContour):
         B[:, 6:9, :3] = R*(h[:, None]-area)[:, None, :]
         B[:, 9:, :3] = np.eye(3)*(1.-decay)[:, None, :]
         B *= scale
+        b = np.column_stack((p[:-1]+h[:, None]*node_v[:-1]+.5*h[:, None]**2*(acc+bias_acc)-p[1:],
+                             node_v[:-1]+h[:, None]*(acc+bias_acc)-node_v[1:],
+                             (R@(area*initial_rate+(h[:, None]-area)*rates)[:, :, None])[:, :, 0]-node_delta,
+                             decay*initial_rate+(1.-decay)*rates-node_rates[1:]))
+        n = 4*blocks
+        states = np.empty((blocks+1, 12, n+1))
+        states[0] = 0.
+        states[0, :, 0] = np.r_[position-p[0], velocity-node_v[0], (attitude*node_rot[0].inv()).as_rotvec(), gyro-initial_rate[0]]
         return super().horizon(position, velocity, attitude, gyro, baseline)
