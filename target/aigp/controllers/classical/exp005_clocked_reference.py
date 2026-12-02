@@ -72,3 +72,11 @@ class _Controller(BaseController[BodyRates]):
         phase = minimize_scalar(squared_error, bounds=(lo, hi), method="bounded",
                                 options={"xatol": 1.e-4}).x
         return min((lo, phase, hi), key=squared_error)
+
+    def update(self, phase, position, velocity, attitude):
+        point, target_velocity, acceleration = (self.reference(phase, i) for i in range(3))
+        request = acceleration + self.config.velocity_gain * (
+            target_velocity - velocity + self.config.position_gain * (point - position))
+        nominal = self.orientation(phase)
+        feedforward = np.array([np.interp(phase, self.pose_times, rate) for rate in self.rates.T])
+        return command(self.config, request, velocity, attitude, nominal, feedforward, self.calibration)
