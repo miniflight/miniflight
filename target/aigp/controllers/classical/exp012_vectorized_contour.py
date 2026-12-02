@@ -15,4 +15,12 @@ class Controller(PredictiveContour):
         gates = np.flatnonzero(self.crossing_times > self.phase + 1.e-5)[:2]
         if not len(gates):
             return None
+        stop = min(self.finish, self.crossing_times[gates[-1]] + .08)
+        offsets = np.array([.08, .20, .42, .72, 1.10, 1.65, 2.30])
+        nodes = np.unique(np.r_[self.phase, self.phase + offsets[offsets < stop-self.phase-.025],
+                                self.crossing_times[gates], stop])
+        h = np.diff(nodes)
+        blocks = len(h)
+        mid = (nodes[:-1]+nodes[1:])*.5
+        times = np.r_[nodes, mid]
         return super().horizon(position, velocity, attitude, gyro, baseline)
