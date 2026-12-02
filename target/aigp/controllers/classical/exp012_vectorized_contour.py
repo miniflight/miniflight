@@ -52,4 +52,11 @@ class Controller(PredictiveContour):
         scale = np.r_[limit, 8.]
         low = (np.r_[-limit, max(0., self.force(0.))]-nominal)/scale
         high = (np.r_[limit, min(self.force_limit, self.force(1.))]-nominal)/scale
+
+        drag_gain = (R * (2.*coeff*abs(flow))[:, None, :]) @ R.transpose(0, 2, 1)
+        force_gain = (np.einsum('ni,ijk->njk', thrust[:, None]*down+drag, SKEW_BASIS)
+                      - drag_gain @ np.einsum('ni,ijk->njk', speeds, SKEW_BASIS))
+        decay = np.exp(-h[:, None]/self.rate_lag)
+        area = self.rate_lag*(1.-decay)
+        half_area = self.rate_lag*(1.-np.sqrt(decay))
         return super().horizon(position, velocity, attitude, gyro, baseline)
