@@ -23,4 +23,11 @@ class Controller(PredictiveContour):
         blocks = len(h)
         mid = (nodes[:-1]+nodes[1:])*.5
         times = np.r_[nodes, mid]
+        orientation = self.orientation(times)
+        node_rot, mid_rot = orientation[:blocks+1], orientation[blocks+1:]
+        R = mid_rot.as_matrix()
+        node_delta = (node_rot[1:] * node_rot[:-1].inv()).as_rotvec()
+        half_delta = (mid_rot * node_rot[:-1].inv()).as_rotvec()
+        all_rates = np.stack([np.interp(times, self.pose_times, col) for col in self.rates.T], axis=1)
+        node_rates, rates = all_rates[:blocks+1], all_rates[blocks+1:]
         return super().horizon(position, velocity, attitude, gyro, baseline)
