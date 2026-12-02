@@ -56,3 +56,10 @@ class _Controller(AxialDrag):
             return self.measurement
 
         super().__init__(trajectory, config, rate_fit, observe)
+        with np.load(trajectory, allow_pickle=False) as plan:
+            self.centers = plan['mpc_centers']
+            self.frames = plan['mpc_gate_frames']
+            self.aperture, self.half_depth = plan['mpc_aperture']
+            self.force_limit = float(plan['mpc_force_limit'])
+        if self.centers.shape != (len(self.crossing_times), 3) or self.frames.shape != (len(self.centers), 3, 3):
+            raise ValueError('MPC requires one mapped aperture frame per planned crossing')
