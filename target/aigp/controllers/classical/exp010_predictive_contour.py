@@ -135,4 +135,11 @@ class _Controller(AxialDrag):
             tangent /= max(1.e-8, np.linalg.norm(tangent))
             contour = np.eye(3) - .85 * np.outer(tangent, tangent)
             costs.extend((np.sqrt(h)*2.*contour@p, np.sqrt(h)*.40*v, np.sqrt(h)*.65*angle))
+            for gate in future[self.crossing_times[future] == time]:
+                frame = self.frames[gate].T
+                local_v = frame @ self.curve(time, 1)
+                slope = local_v[1:] / max(.1, local_v[0])
+                passage = (frame[1:] - slope[:, None]*frame[0]) @ p
+                passage[:, 0] += (frame @ (self.curve(time) - self.centers[gate]))[1:]
+                planes.append(passage)
         return baseline
