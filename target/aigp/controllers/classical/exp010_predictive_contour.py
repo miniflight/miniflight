@@ -20,4 +20,10 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     linear = cost[:, 1:].T @ cost[:, 0] - .12*progress
     hessian[:4, :4] += .65*np.eye(4)
     linear[:4] -= .65*prior
-    return hessian, linear
+    # Scale variables and constraint rows before the fixed-budget ADMM iterations.
+    n = len(initial)
+    quadratic = np.zeros((n+1, n+1))
+    quadratic[:n, :n], quadratic[n, n] = hessian, 240.
+    scale = np.sqrt(quadratic.diagonal())
+    gate = np.column_stack((np.vstack((matrix, -matrix)), -np.ones(2*len(matrix)))) / scale
+    return gate, scale
