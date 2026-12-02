@@ -17,7 +17,7 @@ from pymavlink.dialects.v20 import common as mavlink
 from miniflight import BodyRates, vehicle
 from miniflight.loop import run
 from miniflight.monitor import Monitor
-from target.aigp.controllers import BaseController, load_controller, update_controller
+from target.aigp.controllers import BaseController, get_available_controllers, load_controller, update_controller
 from target.aigp.client import HeartbeatCadence, SimulatorClient
 from target.aigp.native import BASE, TARGETS, VERSIONS, RacePhase, RaceStateReader, launch, prepare
 
@@ -253,6 +253,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="simulator.py", allow_abbrev=False,
                                      description="Run a direct AI-GP arena; training/qualification selection is not implemented.")
     operation = parser.add_mutually_exclusive_group(required=True)
+    operation.add_argument("--list-controllers", action="store_true", help="list controller modules")
     operation.add_argument("target", nargs="?", choices=(*TARGETS, "vq1"))
     parser.add_argument("--controller", help="built-in controller name or importable Python module")
     operation.add_argument("--prepare", choices=VERSIONS, help="extract and configure a simulator without launching it")
@@ -264,6 +265,9 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     boundary = argv.index("--") if "--" in argv else len(argv)
     args = parser.parse_args(argv[:boundary])
+    if args.list_controllers:
+        print("\n".join(get_available_controllers()))
+        return 0
     if args.timesync and args.record is None:
         parser.error("--timesync requires --record")
     simulator_args = argv[boundary + 1:]
