@@ -76,6 +76,9 @@ class Controller(BaseController[BodyRates]):
     def phase_and_lag(self, stamp, position):
         return min(self.finish, stamp - self.start_stamp), 0.
 
+    def tracking_acceleration(self, acceleration, position_error, velocity_error, schedule_error):
+        return acceleration + self.config.velocity_gain * (velocity_error + self.config.position_gain * (position_error + schedule_error))
+
     def update(self, telemetry, frames, race_state) -> BodyRates | None:
         if race_state is None or not race_state.started:
             return None
@@ -97,8 +100,7 @@ class Controller(BaseController[BodyRates]):
         phase = self.phase
         self.last_stamp = stamp
         point, target_velocity, acceleration = (self.reference(phase, i) for i in range(3))
-        request = acceleration + self.config.velocity_gain * (
-            target_velocity - velocity + self.config.position_gain * (point - position + lag * target_velocity))
+        request = self.tracking_acceleration(acceleration, point - position, target_velocity - velocity, lag * target_velocity)
         nominal = self.orientation(phase)
         feedforward = np.array([np.interp(phase, self.pose_times, rate) for rate in self.rates.T])
         # The observer uses this index to associate images. Flight follows phase.
