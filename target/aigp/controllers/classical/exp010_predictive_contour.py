@@ -26,4 +26,8 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     quadratic[:n, :n], quadratic[n, n] = hessian, 240.
     scale = np.sqrt(quadratic.diagonal())
     gate = np.column_stack((np.vstack((matrix, -matrix)), -np.ones(2*len(matrix)))) / scale
-    return gate, scale
+    row_norm = np.linalg.norm(gate, axis=1)
+    constraints = np.vstack((np.eye(n+1), gate/row_norm[:, None]))
+    lower = np.r_[np.r_[low.ravel(), 0.]*scale, np.full(len(gate), -np.inf)]
+    upper = np.r_[np.r_[high.ravel(), np.inf]*scale, np.r_[room-offset, room+offset]/row_norm]
+    return constraints, lower, upper
