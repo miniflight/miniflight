@@ -4,9 +4,16 @@ import numpy as np
 
 from miniflight.odometry import ImuIntegral
 from miniflight.joint import solve_window
+from miniflight.state import ImuSample, reject_acceleration_spike
 
 
 class IntegralTest(unittest.TestCase):
+    def test_isolated_and_sustained_force(self):
+        rest, pulse = (0., 0., -9.81), (15., 0., -25.)
+        sample = ImuSample(1., 2., pulse, (.5, 0., 0.))
+        self.assertEqual(reject_acceleration_spike(sample, rest, rest, 2.87), sample._replace(acceleration=rest))
+        self.assertIs(reject_acceleration_spike(sample, rest, pulse, 2.87), sample)
+
     def test_measured_dt_with_bursty_publication(self):
         integral = ImuIntegral()
         force = np.array([.3, -.2, -9.81])
