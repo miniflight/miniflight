@@ -18,4 +18,6 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     matrix, offset = passage[:, 1:], passage[:, 0]
     hessian = cost[:, 1:].T @ cost[:, 1:] + .18*np.eye(len(initial))
     linear = cost[:, 1:].T @ cost[:, 0] - .12*progress
+    hessian[:4, :4] += .65*np.eye(4)
+    linear[:4] -= .65*prior
     return hessian, linear
