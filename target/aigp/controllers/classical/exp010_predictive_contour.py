@@ -156,4 +156,8 @@ class _Controller(AxialDrag):
         self.previous_moves = mid, moves
         requested = nominal[0] + scale*moves[0]
         throttle = collective_thrust(self.config, max(0., requested[3]))
-        return baseline
+        flow = attitude.inv().apply(velocity)
+        realized = np.array([0., 0., GRAVITY]) - attitude.apply(
+            np.asarray(self.config.body_resistance_per_m)*flow*abs(flow) + [0., 0., requested[3]])
+        self.target = self.reference(self.phase, 0), self.reference(self.phase, 1), realized
+        return BodyRates(*((requested[:3]-bias)/gain), throttle)
