@@ -94,4 +94,13 @@ class _Controller(AxialDrag):
         rotation_step = (node_rotations[1:] * node_rotations[:-1].inv()).as_rotvec()
         rotation_half = (orientations * node_rotations[:-1].inv()).as_rotvec()
         node_rates = np.stack([np.interp(nodes, self.pose_times, w) for w in self.rates.T], axis=1)
+        flow = orientations.inv().apply(speeds)
+        drag = orientations.apply(self.config.body_resistance_per_m * flow * abs(flow))
+        thrust = np.sum((np.array([0., 0., GRAVITY]) - acc - drag) * rotations[:, :, 2], axis=1)
+        rates = np.stack([np.interp(mid, self.pose_times, w) for w in self.rates.T], axis=1)
+        nominal = np.column_stack((rates, thrust))
+        gain, bias, limit = self.calibration
+        scale = np.r_[limit, 8.]
+        low = (np.r_[-limit, max(0., self.force(0.))] - nominal) / scale
+        high = (np.r_[limit, min(self.force_limit, self.force(1.))] - nominal) / scale
         return baseline
