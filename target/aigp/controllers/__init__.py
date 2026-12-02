@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 import importlib
+from pathlib import Path
 from typing import Generic, TypeVar, TYPE_CHECKING
 
 from miniflight import Command, Frame, Ned
@@ -39,6 +40,12 @@ class BaseController(Generic[CommandT]):
         None means it is unavailable. Published Gate fields remain unchanged.
         """
         raise NotImplementedError
+
+
+def get_available_controllers():
+    root = Path(__file__).parent
+    return sorted(".".join(path.relative_to(root).with_suffix("").parts)
+                  for path in root.rglob("*.py") if not path.stem.startswith("_"))
 
 
 def load_controller(name):
