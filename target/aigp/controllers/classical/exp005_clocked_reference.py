@@ -48,3 +48,12 @@ class _Controller(BaseController[BodyRates]):
         self.curve = BPoly.from_derivatives(self.times, states.tolist())
         self.distance = cumulative_trapezoid(np.linalg.norm(states[:, 1], axis=1), self.times, initial=0.)
         self.finish = float(min(self.times[-1], self.pose_times[-1]))
+        self.calibration = tuple(np.array([row[key] for row in rate_fit])
+                                 for key in ("gain", "bias_rad_s", "limit_rad_s"))
+        self.config, self.estimate = config, estimate
+        self.last_stamp = None
+        self.phase = 0.
+
+    def reference(self, phase, derivative):
+        offset = self.registration(phase, derivative) if phase < self.crossing_times[0] else 0.
+        return self.curve(phase, derivative) + offset
