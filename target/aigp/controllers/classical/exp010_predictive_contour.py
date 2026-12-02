@@ -161,3 +161,11 @@ class _Controller(AxialDrag):
             np.asarray(self.config.body_resistance_per_m)*flow*abs(flow) + [0., 0., requested[3]])
         self.target = self.reference(self.phase, 0), self.reference(self.phase, 1), realized
         return BodyRates(*((requested[:3]-bias)/gain), throttle)
+
+    def update(self, telemetry, frames, race_state):
+        baseline = super().update(telemetry, frames, race_state)
+        if baseline is None or race_state.completed:
+            return baseline
+        stamp, position, velocity, angles = self.measurement
+        attitude = Rotation.from_euler('xyz', angles)
+        return baseline
