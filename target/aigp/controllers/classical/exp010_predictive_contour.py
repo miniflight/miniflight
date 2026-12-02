@@ -103,4 +103,12 @@ class _Controller(AxialDrag):
         scale = np.r_[limit, 8.]
         low = (np.r_[-limit, max(0., self.force(0.))] - nominal) / scale
         high = (np.r_[limit, min(self.force_limit, self.force(1.))] - nominal) / scale
+
+        # Each column propagates the effect of one decision. Column zero propagates measured state error.
+        n = 4 * len(step)
+        state = np.zeros((12, n + 1))
+        ref_rotation = self.orientation(self.phase)
+        state[:, 0] = np.r_[position - self.reference(self.phase, 0), velocity - self.reference(self.phase, 1),
+                            (attitude * ref_rotation.inv()).as_rotvec(), gyro - node_rates[0]]
+        costs, planes, room = [], [], []
         return baseline
