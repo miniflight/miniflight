@@ -142,4 +142,11 @@ class _Controller(AxialDrag):
                 passage = (frame[1:] - slope[:, None]*frame[0]) @ p
                 passage[:, 0] += (frame @ (self.curve(time) - self.centers[gate]))[1:]
                 planes.append(passage)
+                clearance = self.aperture - self.half_depth*abs(slope)
+                costs.append(passage/np.maximum(.05, clearance[:, None]))
+                room.extend(clearance)
+
+        base_rate = gain*np.array([baseline.roll_rate, baseline.pitch_rate, baseline.yaw_rate]) + bias
+        base_force = self.force(baseline.thrust)
+        prior = (np.r_[base_rate, base_force] - nominal[0])/scale
         return baseline
