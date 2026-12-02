@@ -149,4 +149,11 @@ class _Controller(AxialDrag):
         base_rate = gain*np.array([baseline.roll_rate, baseline.pitch_rate, baseline.yaw_rate]) + bias
         base_force = self.force(baseline.thrust)
         prior = (np.r_[base_rate, base_force] - nominal[0])/scale
+        initial = np.zeros(n) if self.previous_moves is None else np.column_stack([
+            np.interp(mid, self.previous_moves[0], col) for col in self.previous_moves[1].T]).reshape(-1)
+        moves, self.horizon_slack, self.predicted_crossings = constrained_moves(
+            np.vstack(costs), np.vstack(planes), np.asarray(room), low, high, tangent @ state[:3, 1:], prior, initial)
+        self.previous_moves = mid, moves
+        requested = nominal[0] + scale*moves[0]
+        throttle = collective_thrust(self.config, max(0., requested[3]))
         return baseline
