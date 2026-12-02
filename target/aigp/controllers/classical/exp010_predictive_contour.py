@@ -47,3 +47,12 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
     moves = np.clip(solution[:n]/scale[:n], low.ravel(), high.ravel())
     predicted = offset + matrix@moves
     return moves.reshape(-1, 4), max(0., np.max(abs(predicted)-room)), predicted.reshape(-1, 2)
+
+
+class _Controller(AxialDrag):
+    def __init__(self, trajectory, config, rate_fit, estimate):
+        def observe():
+            self.measurement = estimate()
+            return self.measurement
+
+        super().__init__(trajectory, config, rate_fit, observe)
