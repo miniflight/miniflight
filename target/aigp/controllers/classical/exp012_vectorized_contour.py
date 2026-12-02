@@ -75,4 +75,11 @@ class Controller(PredictiveContour):
         A[:, :3, 3:6] += h[:, None, None]*np.eye(3)
         A[:, :3] += .5*h[:, None, None]**2*derivative
         A[:, 3:6] += h[:, None, None]*derivative
+        A[:, 6:9, 9:] = R*area[:, None, :]
+        A[:, 9:, 9:] = np.eye(3)*decay[:, None, :]
+        B[:, :3] = .5*h[:, None, None]**2*action
+        B[:, 3:6] = h[:, None, None]*action
+        B[:, 6:9, :3] = R*(h[:, None]-area)[:, None, :]
+        B[:, 9:, :3] = np.eye(3)*(1.-decay)[:, None, :]
+        B *= scale
         return super().horizon(position, velocity, attitude, gyro, baseline)
