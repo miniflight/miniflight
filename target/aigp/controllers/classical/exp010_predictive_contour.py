@@ -128,4 +128,11 @@ class _Controller(AxialDrag):
             state = np.vstack((p+h*v+.5*h*h*acceleration, v+h*acceleration,
                                angle+R @ (area[:, None]*rate + (h-area)[:, None]*move[:3]),
                                decay[:, None]*rate + (1.-decay)[:, None]*move[:3]))
+            state[:, 0] += np.r_[reference_p[i]+h*reference_v[i]+.5*h*h*acc[i]-reference_p[i+1],
+                                 reference_v[i]+h*acc[i]-reference_v[i+1], -rotation_step[i], -node_rates[i+1]]
+            p, v, angle, _ = np.split(state, 4)
+            tangent = self.curve(time, 1)
+            tangent /= max(1.e-8, np.linalg.norm(tangent))
+            contour = np.eye(3) - .85 * np.outer(tangent, tangent)
+            costs.extend((np.sqrt(h)*2.*contour@p, np.sqrt(h)*.40*v, np.sqrt(h)*.65*angle))
         return baseline
