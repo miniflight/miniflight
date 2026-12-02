@@ -74,6 +74,12 @@ class _Controller(BaseController[BodyRates]):
         return min((lo, phase, hi), key=squared_error)
 
     def update(self, stamp, position, velocity, attitude):
+        position, velocity = np.asarray(position), np.asarray(velocity)
+        if self.last_stamp is None:
+            self.last_stamp = stamp
+            self.registration = BPoly.from_derivatives(
+                [0., float(self.crossing_times[0])],
+                [[position - self.curve(0.), velocity - self.curve(0., 1), np.zeros(3)], np.zeros((3, 3))])
         stamp = max(stamp, self.last_stamp)
         self.phase = min(self.finish, self.phase + (stamp - self.last_stamp))
         phase = self.phase
