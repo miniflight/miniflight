@@ -64,4 +64,11 @@ class _Controller(BaseController[BodyRates]):
         hi = min(self.finish, np.interp(station + self.config.max_speed * interval, self.distance, self.times))
         if hi - lo <= 1.e-6:
             return lo
-        return hi
+
+        def squared_error(time):
+            error = self.reference(time, 0) - position
+            return error @ error
+
+        phase = minimize_scalar(squared_error, bounds=(lo, hi), method="bounded",
+                                options={"xatol": 1.e-4}).x
+        return min((lo, phase, hi), key=squared_error)
