@@ -40,3 +40,11 @@ class _Controller(BaseController[BodyRates]):
     def __init__(self, trajectory, config, rate_fit, estimate):
         with np.load(trajectory, allow_pickle=False) as data:
             self.times = data["launch_time_s"]
+            states = data["launch_states"]
+            self.crossing_times = self.times[data["launch_gate_indexes"]]
+            self.pose_times = data["launch_pose_time_s"]
+            self.orientation = Slerp(self.pose_times, Rotation.from_quat(data["launch_pose_quat"]))
+            self.rates = data["launch_pose_rate"]
+        self.curve = BPoly.from_derivatives(self.times, states.tolist())
+        self.distance = cumulative_trapezoid(np.linalg.norm(states[:, 1], axis=1), self.times, initial=0.)
+        self.finish = float(min(self.times[-1], self.pose_times[-1]))
