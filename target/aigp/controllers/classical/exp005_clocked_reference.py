@@ -34,7 +34,7 @@ def command(config, acceleration, velocity, attitude, nominal, rate, calibration
     return BodyRates(*((np.clip(omega, -limit, limit) - bias) / gain), float(np.clip(thrust, 0., 1.)))
 
 
-class _Controller(BaseController[BodyRates]):
+class Controller(BaseController[BodyRates]):
     """Follow one course using a caller-supplied clocked pose in local NED."""
 
     def __init__(self, trajectory, config, rate_fit, estimate):
