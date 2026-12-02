@@ -7,6 +7,7 @@ from scipy.optimize import minimize_scalar
 from scipy.spatial.transform import Rotation, Slerp
 
 from miniflight.position import BodyRates, GRAVITY, quadratic_resistance
+from target.aigp.controllers import BaseController
 
 
 def command(config, acceleration, velocity, attitude, nominal, rate, calibration):
@@ -31,3 +32,11 @@ def command(config, acceleration, velocity, attitude, nominal, rate, calibration
         raise ValueError("Position control requires an upright vehicle")
     thrust = config.hover_thrust + (up / vertical - GRAVITY) / config.thrust_acceleration
     return BodyRates(*((np.clip(omega, -limit, limit) - bias) / gain), float(np.clip(thrust, 0., 1.)))
+
+
+class _Controller(BaseController[BodyRates]):
+    """Follow one course using a caller-supplied clocked pose in local NED."""
+
+    def __init__(self, trajectory, config, rate_fit, estimate):
+        with np.load(trajectory, allow_pickle=False) as data:
+            self.times = data["launch_time_s"]
