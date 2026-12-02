@@ -72,3 +72,11 @@ class _Controller(AxialDrag):
             return GRAVITY + (throttle-self.config.hover_thrust)*self.config.thrust_acceleration
         linear, quadratic = self.config.thrust_curve
         return throttle*(linear + quadratic*throttle)
+
+    def horizon(self, position, velocity, attitude, gyro, baseline):
+        self.horizon_slack = None
+        self.predicted_crossings = None
+        future = np.flatnonzero(self.crossing_times > self.phase + 1.e-5)[:2]
+        if not len(future):
+            return None
+        return baseline
