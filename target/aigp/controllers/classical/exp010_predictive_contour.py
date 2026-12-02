@@ -86,4 +86,12 @@ class _Controller(AxialDrag):
                                 self.crossing_times[future], stop])
         step = np.diff(nodes)
         mid = (nodes[:-1] + nodes[1:]) * .5
+        orientations = self.orientation(mid)
+        rotations = orientations.as_matrix()
+        speeds, acc = (np.stack([self.reference(t, order) for t in mid]) for order in (1, 2))
+        reference_p, reference_v = (np.stack([self.reference(t, order) for t in nodes]) for order in (0, 1))
+        node_rotations = self.orientation(nodes)
+        rotation_step = (node_rotations[1:] * node_rotations[:-1].inv()).as_rotvec()
+        rotation_half = (orientations * node_rotations[:-1].inv()).as_rotvec()
+        node_rates = np.stack([np.interp(nodes, self.pose_times, w) for w in self.rates.T], axis=1)
         return baseline
