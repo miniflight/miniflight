@@ -10,4 +10,9 @@ SKEW_BASIS = np.stack([skew(axis) for axis in np.eye(3)])
 
 
 class Controller(PredictiveContour):
-    pass
+    def horizon(self, position, velocity, attitude, gyro, baseline):
+        self.horizon_slack = self.predicted_crossings = None
+        gates = np.flatnonzero(self.crossing_times > self.phase + 1.e-5)[:2]
+        if not len(gates):
+            return None
+        return super().horizon(position, velocity, attitude, gyro, baseline)
