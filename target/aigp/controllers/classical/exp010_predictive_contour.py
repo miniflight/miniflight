@@ -6,3 +6,8 @@ from scipy.spatial.transform import Rotation
 
 from miniflight.position import BodyRates, GRAVITY, collective_thrust
 from target.aigp.controllers.classical.exp007_axial_drag import Controller as AxialDrag
+
+
+def skew(v):
+    x, y, z = v
+    return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
