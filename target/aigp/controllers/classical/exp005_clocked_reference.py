@@ -57,3 +57,11 @@ class _Controller(BaseController[BodyRates]):
     def reference(self, phase, derivative):
         offset = self.registration(phase, derivative) if phase < self.crossing_times[0] else 0.
         return self.curve(phase, derivative) + offset
+
+    def project(self, position, interval):
+        lo = self.phase
+        station = np.interp(lo, self.times, self.distance)
+        hi = min(self.finish, np.interp(station + self.config.max_speed * interval, self.distance, self.times))
+        if hi - lo <= 1.e-6:
+            return lo
+        return hi
