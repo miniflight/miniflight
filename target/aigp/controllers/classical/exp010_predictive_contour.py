@@ -44,4 +44,6 @@ def constrained_moves(cost, passage, room, low, high, progress, prior, initial):
         proposal = constraints@solution + dual
         projected = np.clip(proposal, lower, upper)
         dual = proposal - projected
-    return solution / scale
+    moves = np.clip(solution[:n]/scale[:n], low.ravel(), high.ravel())
+    predicted = offset + matrix@moves
+    return moves.reshape(-1, 4), max(0., np.max(abs(predicted)-room)), predicted.reshape(-1, 2)
