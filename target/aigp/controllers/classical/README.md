@@ -24,3 +24,5 @@ Stock VQ2 Practice batches on the 18.728 s reference counted every attempt, incl
 | exp010, `1b8d1b07`, paired IMU impulse filter | 8 | 7 | 3 | 18.756 s |
 | exp010, `1b8d1b07`, extra gate-edge observations | 8 | 8 | 3 | 18.746 s |
 | exp010, `1b8d1b07`, both sensor changes | 10 | 10 | 3 | 18.720 s |
+
+On the 17.343 s planned course, exp010 recorded two clean finishes in ten powered starts. The fastest was **17.614 s**. [Frozen inputs and all ten results](../../experiments/exp010_vq2/README.md)
