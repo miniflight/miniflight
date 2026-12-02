@@ -73,6 +73,9 @@ class Controller(BaseController[BodyRates]):
                                 options={"xatol": 1.e-4}).x
         return min((lo, phase, hi), key=squared_error)
 
+    def phase_and_lag(self, stamp, position):
+        return min(self.finish, stamp - self.start_stamp), 0.
+
     def update(self, telemetry, frames, race_state) -> BodyRates | None:
         if race_state is None or not race_state.started:
             return None
@@ -85,16 +88,17 @@ class Controller(BaseController[BodyRates]):
         position, velocity = np.asarray(position), np.asarray(velocity)
         if self.last_stamp is None:
             self.last_stamp = stamp
+            self.start_stamp = stamp
             self.registration = BPoly.from_derivatives(
                 [0., float(self.crossing_times[0])],
                 [[position - self.curve(0.), velocity - self.curve(0., 1), np.zeros(3)], np.zeros((3, 3))])
         stamp = max(stamp, self.last_stamp)
-        self.phase = min(self.finish, self.phase + (stamp - self.last_stamp))
+        self.phase, lag = self.phase_and_lag(stamp, position)
         phase = self.phase
         self.last_stamp = stamp
         point, target_velocity, acceleration = (self.reference(phase, i) for i in range(3))
         request = acceleration + self.config.velocity_gain * (
-            target_velocity - velocity + self.config.position_gain * (point - position))
+            target_velocity - velocity + self.config.position_gain * (point - position + lag * target_velocity))
         nominal = self.orientation(phase)
         feedforward = np.array([np.interp(phase, self.pose_times, rate) for rate in self.rates.T])
         # The observer uses this index to associate images. Flight follows phase.
