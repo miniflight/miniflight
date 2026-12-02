@@ -79,4 +79,11 @@ class _Controller(AxialDrag):
         future = np.flatnonzero(self.crossing_times > self.phase + 1.e-5)[:2]
         if not len(future):
             return None
+        # Include each gate at its actual crossing time. Short first moves let the aircraft react between images.
+        stop = min(self.finish, self.crossing_times[future[-1]] + .08)
+        offsets = np.array([.08, .20, .42, .72, 1.10, 1.65, 2.30])
+        nodes = np.unique(np.r_[self.phase, self.phase + offsets[offsets < stop-self.phase-.025],
+                                self.crossing_times[future], stop])
+        step = np.diff(nodes)
+        mid = (nodes[:-1] + nodes[1:]) * .5
         return baseline
