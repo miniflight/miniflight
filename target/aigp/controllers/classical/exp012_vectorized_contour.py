@@ -45,4 +45,11 @@ class Controller(PredictiveContour):
         flow = mid_rot.inv().apply(speeds)
         coeff = np.asarray(self.config.body_resistance_per_m)
         drag = mid_rot.apply(coeff*flow*abs(flow))
+        down = R[:, :, 2]
+        thrust = np.sum(([0., 0., GRAVITY]-acc-drag)*down, axis=1)
+        nominal = np.column_stack((rates, thrust))
+        gain, bias, limit = self.calibration
+        scale = np.r_[limit, 8.]
+        low = (np.r_[-limit, max(0., self.force(0.))]-nominal)/scale
+        high = (np.r_[limit, min(self.force_limit, self.force(1.))]-nominal)/scale
         return super().horizon(position, velocity, attitude, gyro, baseline)
