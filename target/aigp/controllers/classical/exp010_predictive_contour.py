@@ -63,3 +63,12 @@ class _Controller(AxialDrag):
             self.force_limit = float(plan['mpc_force_limit'])
         if self.centers.shape != (len(self.crossing_times), 3) or self.frames.shape != (len(self.centers), 3, 3):
             raise ValueError('MPC requires one mapped aperture frame per planned crossing')
+        self.rate_lag = np.array([max(.005, axis['delay_s'] + axis['lag_s']) for axis in rate_fit])
+        self.previous_moves = None
+        self.previous_attitude = None
+
+    def force(self, throttle):
+        if self.config.thrust_curve is None:
+            return GRAVITY + (throttle-self.config.hover_thrust)*self.config.thrust_acceleration
+        linear, quadratic = self.config.thrust_curve
+        return throttle*(linear + quadratic*throttle)
