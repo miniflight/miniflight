@@ -1,8 +1,5 @@
 __pycache__/
-**/__pycache__/
 
 **/*.egg-info/
 
 work/
-
-telemetry_oracle_*.csv
