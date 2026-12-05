@@ -8,14 +8,14 @@ from time import monotonic, sleep
 
 from miniflight import Attitude, BodyRates, Motion, Ned, State
 from miniflight.diagnostics import JsonLines
-from target import Target
+from target import BaseTarget
 
 
 _PACKET = Struct("<BHBffffB")
 _STICKS, _ARM, _DISARM = 1, 2, 3
 
 
-def _ned(vector):
+def unity_to_ned(vector):
     x, y, z = vector
     return Ned(z, x, -y)
 
@@ -29,11 +29,11 @@ def _state(row, received_at):
     roll = atan2(-right[1], up[1])
     pitch = asin(max(-1., min(1., forward[1])))
     yaw = atan2(forward[0], forward[2])
-    motion = Motion(stamp, received_at, _ned(row["position"]), _ned(row["velocity"]))
+    motion = Motion(stamp, received_at, unity_to_ned(row["position"]), unity_to_ned(row["velocity"]))
     return State(motion=motion, attitude=Attitude(stamp, received_at, roll, pitch, yaw, rates))
 
 
-class SimulatorClient(Target):
+class SimulatorClient(BaseTarget):
     commands = frozenset((BodyRates,))
 
     def __init__(self, pose_file, control_port, *, rate_scale):
