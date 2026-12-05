@@ -259,6 +259,7 @@ def main(argv=None):
     parser.add_argument("--controller", help="built-in controller name or importable Python module")
     operation.add_argument("--prepare", choices=VERSIONS, help="extract and configure a simulator without launching it")
     parser.add_argument("--attach", action="store_true", help="control an already running simulator")
+    parser.add_argument("--sim", choices=("stock", "lean"), help="stock attaches to an open VQ2 race; lean uses the local adapter")
     parser.add_argument("--hz", type=float)
     parser.add_argument("--startup-timeout", type=float)
     parser.add_argument("--record", type=Path, help="record this program run for full process replay")
@@ -266,6 +267,12 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     boundary = argv.index("--") if "--" in argv else len(argv)
     args = parser.parse_args(argv[:boundary])
+    if args.sim is not None and args.target is None:
+        parser.error("--sim requires a target")
+    if args.sim == "stock":
+        if args.target not in ("vq2.r1", "vq2.r2"):
+            parser.error("--sim stock requires a VQ2 target")
+        args.attach = True
     if args.attach and (args.list_controllers or args.prepare):
         parser.error("--attach applies to a simulator target")
     if not (args.target or args.attach or args.list_controllers or args.prepare):
@@ -287,7 +294,7 @@ def main(argv=None):
         parser.error("--attach requires --controller and no simulator arguments")
     if not args.controller and (args.hz is not None or args.startup_timeout is not None or args.record):
         parser.error("--hz, --startup-timeout and --record require --controller")
-    wire_race = args.attach and args.target in ("vq2.r1", "vq2.r2")
+    wire_race = args.sim != "lean" and args.attach and args.target in ("vq2.r1", "vq2.r2")
     hz = 50.0 if args.hz is None else args.hz
     startup_timeout = 120.0 if args.startup_timeout is None else args.startup_timeout
 
