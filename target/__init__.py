@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from miniflight import Command, State
 
 
-class Target:
+class BaseTarget:
     commands: frozenset[type] = frozenset()
     state: "State | None" = None
 

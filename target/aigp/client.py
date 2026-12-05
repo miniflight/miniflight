@@ -16,7 +16,7 @@ from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import Attitude, BodyRates, Command, Frame, Motion, MotorControls, MotorOutputs, Ned, PositionNed, State, VelocityNed
 from miniflight.state import ImuSample, SampleOrder, sample_order
-from target import Target
+from target import BaseTarget
 from target.aigp.controllers import Gate
 
 
@@ -88,7 +88,7 @@ class HeartbeatCadence:
             self.due_at = now + .5
 
 
-class SimulatorClient(Target):
+class SimulatorClient(BaseTarget):
     """Receive native packets and send control commands."""
 
     commands = frozenset((BodyRates, PositionNed, VelocityNed, MotorControls))

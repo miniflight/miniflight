@@ -19,11 +19,11 @@ system's supported control boundary. Inputs retain their own timestamps.
 The adapter owns decoding, calibration, freshness checks, startup and shutdown.
 `target/aigp` and `target/liftoff` supply that edge. The core loop works with either target.
 `Vehicle` is the program-facing surface for reading signals and issuing commands.
-`Target` is the backend boundary to extend for hardware and later code generation;
+`BaseTarget` is the backend boundary to extend for hardware and later code generation;
 compiler lowering is not implemented yet. Live AIGP flights and process replay
 use the same `Vehicle` receive and send path.
 Programs use `from miniflight import vehicle`, then operations such as
-`vehicle.body_rates(...)`. Startup binds one Target; shutdown releases it.
+`vehicle.body_rates(...)`. Startup binds one target; shutdown releases it.
 
 The [velocity program](examples/velocity_ned.py) reads `State`, keeps its own
 start time, and returns `VelocityNed` commands. It first climbs at least one metre

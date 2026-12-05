@@ -8,7 +8,7 @@ from time import monotonic, sleep
 
 from miniflight import Attitude, BodyRates, Motion, Ned, State
 from miniflight.diagnostics import JsonLines
-from target import Target
+from target import BaseTarget
 
 
 _PACKET = Struct("<BHBffffB")
@@ -33,7 +33,7 @@ def _state(row, received_at):
     return State(motion=motion, attitude=Attitude(stamp, received_at, roll, pitch, yaw, rates))
 
 
-class SimulatorClient(Target):
+class SimulatorClient(BaseTarget):
     commands = frozenset((BodyRates,))
 
     def __init__(self, pose_file, control_port, *, rate_scale):
