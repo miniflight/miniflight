@@ -18,9 +18,9 @@ def bearing_information(rays, angular_variance, near):
     return transverse / (angular_variance * np.maximum(distance, near)**2)[..., None, None]
 
 
-def gate_range_information(depth, width, incidence, focal, pixel_noise, near):
+def gate_range_information(distance, width, incidence, focal, pixel_noise, near):
     """Range precision from apparent aperture width, with a close-view floor."""
-    distance4 = np.maximum(depth, near)**4
+    distance4 = distance**4 + near**4
     geometry = (width * incidence)**2
     variance = 2. * (pixel_noise/focal)**2 * distance4 + geometry*pixel_noise/distance4
     return geometry / variance
@@ -31,7 +31,7 @@ def landmark_information(corners, normals, width, half_fov, near, focal, pixel_n
     rays = corners.mean(axis=-2)
     weight = fov_visibility(corners, half_fov, near).prod(axis=-1)
     bearing = bearing_information(rays, (pixel_noise / focal)**2, near)
-    radial = gate_range_information(rays[..., 2], width, normals[..., 2], focal, pixel_noise, near)
+    radial = gate_range_information(np.linalg.norm(rays, axis=-1), width, normals[..., 2], focal, pixel_noise, near)
     return (weight[..., None, None] * (bearing + radial[..., None, None] * np.eye(3))).sum(axis=-3)
 
 
