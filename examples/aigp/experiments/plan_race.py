@@ -60,8 +60,11 @@ def crossing_constraints(states, gates, centers, model):
     phase_lengths = np.linalg.norm(np.diff(np.vstack((states[0, 0], centers)), axis=0), axis=1)
     plane_error = offsets[:, 1] / phase_lengths
     in_plane = offsets[:, (0, 2)] / model["clearance_halfspan_m"]
-    crossing_speed = np.einsum("gi,gi->g", axes[:, 1], states[gates, 1])
-    return plane_error, np.r_[(1-in_plane).ravel(), (1+in_plane).ravel(), crossing_speed]
+    velocity = np.einsum("gij,gj->gi", axes, states[gates, 1])
+    crossing_speed = velocity[:, 1]
+    slope = velocity[:, (0, 2)] / np.maximum(np.abs(crossing_speed[:, None]), 1.e-6)
+    inset = model.get("gate_half_depth_m", 0.) * np.abs(slope) / model["clearance_halfspan_m"]
+    return plane_error, np.r_[(1-inset-in_plane).ravel(), (1-inset+in_plane).ravel(), crossing_speed]
 
 
 def plan(reference, model, *, callback=None, max_iterations=500, perception=None):
