@@ -23,3 +23,12 @@ def gate_range_information(depth, width, incidence, focal, pixel_noise, near):
     geometry = (width * incidence)**2
     variance = 2. * (pixel_noise/focal)**2 * distance4 + geometry*pixel_noise/distance4
     return geometry / variance
+
+
+def landmark_information(corners, normals, width, half_fov, near, focal, pixel_noise):
+    """Combine position information from fully observable apertures in camera coordinates."""
+    rays = corners.mean(axis=-2)
+    weight = fov_visibility(corners, half_fov, near).prod(axis=-1)
+    bearing = bearing_information(rays, (pixel_noise / focal)**2, near)
+    radial = gate_range_information(rays[..., 2], width, normals[..., 2], focal, pixel_noise, near)
+    return (weight[..., None, None] * (bearing + radial[..., None, None] * np.eye(3))).sum(axis=-3)
