@@ -48,3 +48,12 @@ def camera_landmarks(position, attitude, corners, normals, camera_from_body):
     frame = camera_from_body @ Rotation.from_quat(attitude).inv().as_matrix()
     rays = np.einsum("...ij,...gkj->...gki", frame, corners - position[..., None, None, :])
     return rays, np.einsum("...ij,gj->...gi", frame, normals)
+
+
+def thrust_attitude(force, yaw):
+    down = -force / np.maximum(np.linalg.norm(force, axis=-1, keepdims=True), 1.e-12)
+    heading = np.stack((np.cos(yaw), np.sin(yaw), np.zeros_like(yaw)), axis=-1)
+    forward = down[..., 2:] * heading
+    forward[..., 2] = -np.sum(down * heading, axis=-1)
+    forward /= np.maximum(np.linalg.norm(forward, axis=-1, keepdims=True), 1.e-12)
+    return np.stack((forward, np.cross(down, forward), down), axis=-1)
