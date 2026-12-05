@@ -15,3 +15,11 @@ def bearing_information(rays, angular_variance, near):
     bearing = rays / np.maximum(distance[..., None], 1.e-12)
     transverse = np.eye(3) - bearing[..., :, None] * bearing[..., None, :]
     return transverse / (angular_variance * np.maximum(distance, near)**2)[..., None, None]
+
+
+def gate_range_information(depth, width, incidence, focal, pixel_noise, near):
+    """Range precision from apparent aperture width, with a close-view floor."""
+    distance4 = np.maximum(depth, near)**4
+    geometry = (width * incidence)**2
+    variance = 2. * (pixel_noise/focal)**2 * distance4 + geometry*pixel_noise/distance4
+    return geometry / variance
