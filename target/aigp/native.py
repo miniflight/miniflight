@@ -9,7 +9,6 @@ import math
 import os
 from pathlib import Path
 import shutil
-import signal
 import socket
 import subprocess
 import sys
@@ -19,6 +18,7 @@ import time
 
 from miniflight import Ned
 from miniflight.diagnostics import JsonLines, ReaderPhase
+from target.native import stop_process as _stop_process
 
 
 BASE = Path(__file__).resolve().parent
@@ -280,17 +280,3 @@ def launch(target, simulator_args=(), attach=False, race_status_path=None):
             finally:
                 _stop_process(process)
                 print(f"{target}: stopped", flush=True)
-
-
-def _stop_process(process):
-    if process.poll() is not None:
-        return
-    process.terminate()
-    try:
-        process.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass  # The process group exited before the kill.
-        process.wait(timeout=5)

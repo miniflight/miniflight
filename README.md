@@ -1,7 +1,7 @@
 # miniflight
 
-Python control routines and vehicle adapters. The current target is the AI-GP
-flight simulator. The [camera + IMU pilot](examples/aigp/experiments/camera_imu/README.md)
+Python control routines and vehicle adapters for AI-GP and [Liftoff](target/liftoff/README.md).
+The AI-GP [camera + IMU pilot](examples/aigp/experiments/camera_imu/README.md)
 uses public sensors and our motor commands; native state is scoring-only.
 [The controller model](controller.md) defines the physics, persistent state,
 mapping/control loop and accuracy requirements for survey and racing.
@@ -17,7 +17,7 @@ The core spine is [`run(receive, update, send, hz=50)`](miniflight/loop.py).
 `update(*inputs)` computes a command; `send(command)` delivers it at the external
 system's supported control boundary. Inputs retain their own timestamps.
 The adapter owns decoding, calibration, freshness checks, startup and shutdown.
-`target/aigp` supplies that edge; the core loop and numerical routines do not import it.
+`target/aigp` and `target/liftoff` supply that edge. The core loop works with either target.
 `Vehicle` is the program-facing surface for reading signals and issuing commands.
 `Target` is the backend boundary to extend for hardware and later code generation;
 compiler lowering is not implemented yet. Live AIGP flights and process replay
