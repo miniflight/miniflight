@@ -62,7 +62,7 @@ durations. It constrains thrust using fitted resistance, reserves room for the
 native collision body and tracking error, and bounds speed, tilt and direction slew:
 
 ```sh
-python -m target.aigp.experiments.plan_race test/fixtures/vq1_r1_lift_30s.npz /tmp/r1-plan.npz --model test/fixtures/vq1_r1_model.json
+python -m examples.aigp.experiments.plan_race test/fixtures/vq1_r1_lift_30s.npz /tmp/r1-plan.npz --model test/fixtures/vq1_r1_model.json
 ```
 
 The model is a local fit; this search produces a candidate for native validation.
