@@ -64,7 +64,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
     trace = Path(trace)
     race_status_path = trace.with_suffix(".native.jsonl")
     if attach and race_reader is None and not wire_race:
-        race_status_path = BASE / ".runtime" / TARGETS[target][0] / "race-status.jsonl"
+        race_status_path = AIGPSimulator.default_race_status_path(target)
     camera = camera or record_frames
     simulator_args = (("-RenderOffScreen",) if offscreen else ()) if simulator_args is None else tuple(simulator_args)
     reference = None if reference is None else Path(reference)

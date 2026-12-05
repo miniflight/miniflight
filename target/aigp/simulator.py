@@ -78,10 +78,14 @@ class AIGPSimulator:
         self.monitor = Monitor()
         self.monitor_path = Path(monitor_path) if monitor_path is not None else BASE / ".runtime/rollouts" / f"{target}-{time.time_ns()}.png"
         self.status = None
-        self.race_status_path = race_status_path or BASE / ".runtime" / TARGETS[target][0] / "race-status.jsonl"
+        self.race_status_path = race_status_path or self.default_race_status_path(target)
         self.race_reader = race_reader
         self.arm_phase = ArmPhase.IDLE
         self.phase = RolloutPhase.NEW
+
+    @staticmethod
+    def default_race_status_path(target):
+        return BASE / ".runtime" / TARGETS[target][0] / "race-status.jsonl"
 
     def rollout(self, attach=False, simulator_args=()):
         """Run once; confirmed race status enables control, IMU loss ends it."""
