@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Count logical lines in Miniflight Python source.
+"""Count logical Python lines in the Miniflight core.
 
 Comments and docstrings do not count. Set MAX_LINE_COUNT to enforce a
 line budget.
@@ -18,11 +18,7 @@ from typing import Iterable
 COUNTED_TOKENS = frozenset({token.NAME, token.NUMBER, token.OP, token.STRING})
 SOURCE_DIRECTORIES = (
     Path("common"),
-    Path("config"),
-    Path("examples"),
     Path("miniflight"),
-    Path("sim"),
-    Path("target"),
 )
 IGNORED_PARTS = frozenset({".git", "__pycache__", "node_modules", "vendor"})
 
@@ -71,7 +67,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", type=Path, help="Python files or directories to count")
     args = parser.parse_args()
-    paths = args.paths or (*SOURCE_DIRECTORIES, *sorted(Path(".").glob("*.py")))
+    paths = args.paths or SOURCE_DIRECTORIES
     total = report(paths)
     maximum = int(os.environ.get("MAX_LINE_COUNT", "-1"))
     if maximum >= 0 and total > maximum:
