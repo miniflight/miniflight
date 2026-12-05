@@ -62,6 +62,9 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
             client_type=ProcessClient, wrap_controller=None, race_status_timeout=None, extra_sources=(), control_inputs=None,
             imu_loss_timeout=None, wire_race=False):
     trace = Path(trace)
+    race_status_path = trace.with_suffix(".native.jsonl")
+    if attach and race_reader is None and not wire_race:
+        race_status_path = BASE / ".runtime" / TARGETS[target][0] / "race-status.jsonl"
     camera = camera or record_frames
     simulator_args = (("-RenderOffScreen",) if offscreen else ()) if simulator_args is None else tuple(simulator_args)
     reference = None if reference is None else Path(reference)
@@ -74,7 +77,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
     sources = subprocess.check_output(["git", "ls-files", "*.py", "*.lua"], cwd=ROOT, text=True).splitlines()
     metadata = dict(target=target, controller=name, hz=hz, timeout=timeout, startup_timeout_s=startup_timeout, finish_before_s=finish_before, camera=camera, recorded_frames=record_frames, attach=attach,
                     race_status_timeout_s=race_status_timeout,
-                    simulator_args=simulator_args, timesync=timesync, camera_packets_recorded=record_camera, process="flight", race_status_path=str(trace.with_suffix(".native.jsonl")),
+                    simulator_args=simulator_args, timesync=timesync, camera_packets_recorded=record_camera, process="flight", race_status_path=str(race_status_path),
                     reference=None if reference is None else dict(path=str(reference.resolve()), sha256=sha256(reference), duration_s=reference_duration),
                     revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     sources={path: sha256(ROOT / path) for path in sources if (ROOT / path).is_file()})
@@ -102,13 +105,13 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
         calls = Calls(record)
         if race_reader is None and not wire_race:
             reader_timeout = timeout if race_status_timeout is None else race_status_timeout
-            race_reader = cleanup.enter_context(closing(RaceStateReader(trace.with_suffix(".native.jsonl"), reader_timeout)))
+            race_reader = cleanup.enter_context(closing(RaceStateReader(race_status_path, reader_timeout)))
         client = client_type(calls, camera_port=5600 if camera else None, course_packets=course_packets, timesync=timesync, record_camera=record_camera,
                              preview=trace.with_suffix(".frame.jpg") if camera else None)
         if wire_race:
             race_reader = WireRaceReader(client)
         simulator = AIGPSimulator(RecordedController(make, record, frames=record_frames, signals=signals), target, hz=hz, client=client, timeout=timeout, startup_timeout=startup_timeout,
-                                  race_status_path=trace.with_suffix(".native.jsonl"), monitor_path=trace.with_suffix(".png"), race_reader=RaceReader(calls, race_reader), clock=calls, finish_before=finish_before,
+                                  race_status_path=race_status_path, monitor_path=trace.with_suffix(".png"), race_reader=RaceReader(calls, race_reader), clock=calls, finish_before=finish_before,
                                   launcher=Launcher(calls), race_status_timeout=race_status_timeout,
                                   imu_loss_timeout=imu_loss_timeout)
         try:
