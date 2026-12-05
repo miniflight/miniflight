@@ -50,13 +50,11 @@ class RacePhase(Enum):
 
 @dataclass(frozen=True)
 class NativeRaceState:
-    """Privileged engine observations supplied by our Lua instrumentation.
-
-    Race time uses the game clock; received_at is Python's file-read time.
+    """Race observations in game time, with host monotonic receipt time.
     """
 
     started: bool  # GameStateRaceBase.HasRaceStarted()
-    valid: bool  # Local PlayerStateRaceBase.IsRaceValid()
+    valid: bool | None  # The stock race packet omits validity.
     completed: bool  # Local PlayerStateRaceBase.bRaceCompleted
     time_seconds: float  # GameStateRaceBase.GetRaceTime(), not host elapsed time
     active_gate_index: int  # Local PlayerStateRaceBase.ActiveGateSequentialId
@@ -66,8 +64,10 @@ class NativeRaceState:
     control_time: float | None = None  # Host monotonic time of the control call, recorded for replay.
 
     def __post_init__(self):
-        if any(type(value) is not bool for value in (self.started, self.valid, self.completed)):
+        if any(type(value) is not bool for value in (self.started, self.completed)):
             raise ValueError("native race flags must be booleans")
+        if self.valid is not None and type(self.valid) is not bool:
+            raise ValueError("reported race validity must be boolean")
         if not all(math.isfinite(value) for value in (self.time_seconds, self.finish_time_seconds, self.received_at)):
             raise ValueError("native race clocks must be finite")
         if self.control_time is not None and (not math.isfinite(self.control_time) or self.control_time < self.received_at):
@@ -81,11 +81,40 @@ class NativeRaceState:
 
     @property
     def phase(self):
-        if not self.valid:
+        if self.valid is False:
             return RacePhase.INVALID
         if self.completed:
             return RacePhase.FINISHED
         return RacePhase.RUNNING if self.started else RacePhase.WAITING_FOR_GO
+
+
+class WireRaceReader:
+    """Read stock race status from the simulator client's public telemetry."""
+
+    def __init__(self, client):
+        self.client = client
+        self.previous = None
+        self.start = None
+
+    def poll(self):
+        race = self.client.race_telemetry
+        if race is None or race is self.previous:
+            return ()
+        previous, self.previous = self.previous, race
+        boot, start = race.sim_boot_time_ms, race.race_start_boot_time_ms
+        if self.start is not None and (start != self.start or boot < previous.sim_boot_time_ms):
+            raise RuntimeError("native race reset during control")
+        started = 0 <= start <= boot
+        finish = race.race_finish_time_ns * 1e-9 if started and race.race_finish_time_ns >= 0 else -1.0
+        if started and self.start is None:
+            # Wait for a GO observed across two packets. Attaching mid-race does not arm.
+            if (previous is None or previous.race_start_boot_time_ms != start
+                    or previous.sim_boot_time_ms >= start or race.active_gate_index or finish >= 0):
+                return ()
+            self.start = start
+        elapsed = (boot - start) * .001 if started else 0.0
+        return (NativeRaceState(started, None, finish >= 0, finish if finish >= 0 else elapsed,
+                                race.active_gate_index, finish, race.received_at),)
 
 
 class RaceStateReader(JsonLines):

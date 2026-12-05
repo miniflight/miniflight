@@ -19,7 +19,7 @@ from miniflight.loop import run
 from miniflight.monitor import Monitor
 from target.aigp.controllers import BaseController, get_available_controllers, load_controller, update_controller
 from target.aigp.client import HeartbeatCadence, SimulatorClient
-from target.aigp.native import BASE, TARGETS, VERSIONS, RacePhase, RaceStateReader, launch, prepare
+from target.aigp.native import BASE, TARGETS, VERSIONS, RacePhase, RaceStateReader, WireRaceReader, launch, prepare
 
 
 FINISH_WAIT_SECONDS = 5.0
@@ -180,6 +180,7 @@ class AIGPSimulator:
     def save_monitor(self):
         self.monitor.save(self.monitor_path.with_suffix(".csv"))
         race = self.status
+        wire_race = isinstance(getattr(self.race_reader, "reader", self.race_reader), WireRaceReader)
         motion_source = getattr(self.client, "motion_source", "MAVLink.LOCAL_POSITION_NED (privileged)")
         motion_clock = getattr(self.client, "motion_clock", "LOCAL_POSITION_NED.time_boot_ms / 1000 (seconds)")
         with self.monitor_path.with_suffix(".sources.json").open("x") as output:
@@ -190,12 +191,12 @@ class AIGPSimulator:
                            host_received_at="Packet.received_at (host monotonic seconds)",
                            reference_source="target/aigp/config/race.lua: mesh bounds centers (privileged)",
                            reference_frame="local NED metres relative to starting grid",
-                           race_source="target/aigp/config/race.lua: engine observations (privileged)",
-                           race_clock="GetRaceTime (game seconds); received_at is host monotonic file-read time",
+                           race_source="public MAVLink" if wire_race else "target/aigp/config/race.lua: engine observations (privileged)",
+                           race_clock="game seconds; received_at is host monotonic receipt time",
                            clocks_synchronized=False, race_state=None if race is None else asdict(race)), output, indent=2)
         outcome = "not observed" if race is None else f"completed={race.completed}, valid={race.valid}, gate={race.active_gate_index}"
         self.monitor.plot(self.monitor_path, () if race is None else race.gate_centers,
-                          title=f"{self.target}: {motion_source}\nNative Lua race: {outcome}",
+                          title=f"{self.target}: {motion_source}\nRace: {outcome}",
                           reference_label="Lua mesh bounds centers (privileged)")
         print(f"Rollout plot: {self.monitor_path}", flush=True)
 
@@ -252,12 +253,12 @@ class AIGPSimulator:
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="simulator.py", allow_abbrev=False,
                                      description="Run a direct AI-GP arena; training/qualification selection is not implemented.")
-    operation = parser.add_mutually_exclusive_group(required=True)
+    operation = parser.add_mutually_exclusive_group()
     operation.add_argument("--list-controllers", action="store_true", help="list controller modules")
     operation.add_argument("target", nargs="?", choices=(*TARGETS, "vq1"))
     parser.add_argument("--controller", help="built-in controller name or importable Python module")
     operation.add_argument("--prepare", choices=VERSIONS, help="extract and configure a simulator without launching it")
-    operation.add_argument("--attach", action="store_true", help="control an already running simulator")
+    parser.add_argument("--attach", action="store_true", help="control an already running simulator")
     parser.add_argument("--hz", type=float)
     parser.add_argument("--startup-timeout", type=float)
     parser.add_argument("--record", type=Path, help="record this program run for full process replay")
@@ -265,6 +266,10 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     boundary = argv.index("--") if "--" in argv else len(argv)
     args = parser.parse_args(argv[:boundary])
+    if args.attach and (args.list_controllers or args.prepare):
+        parser.error("--attach applies to a simulator target")
+    if not (args.target or args.attach or args.list_controllers or args.prepare):
+        parser.error("choose a target, --attach, --prepare, or --list-controllers")
     if args.list_controllers:
         print("\n".join(get_available_controllers()))
         return 0
@@ -282,6 +287,7 @@ def main(argv=None):
         parser.error("--attach requires --controller and no simulator arguments")
     if not args.controller and (args.hz is not None or args.startup_timeout is not None or args.record):
         parser.error("--hz, --startup-timeout and --record require --controller")
+    wire_race = args.attach and args.target in ("vq2.r1", "vq2.r2")
     hz = 50.0 if args.hz is None else args.hz
     startup_timeout = 120.0 if args.startup_timeout is None else args.startup_timeout
 
@@ -295,10 +301,13 @@ def main(argv=None):
             from target.aigp.experiments.flight import rollout
             print(f"Recording: {args.record}", flush=True)
             rollout(args.controller, args.record, target=args.target or "vq1.r1", hz=hz, timeout=1,
-                    startup_timeout=startup_timeout, camera=True, attach=args.attach, simulator_args=simulator_args, timesync=args.timesync)
+                    startup_timeout=startup_timeout, camera=True, attach=args.attach, simulator_args=simulator_args,
+                    timesync=args.timesync, wire_race=wire_race)
         elif args.controller:
             controller = load_controller(args.controller)
             sim = AIGPSimulator(controller, args.target or "vq1.r1", hz, startup_timeout=startup_timeout)
+            if wire_race:
+                sim.race_reader = WireRaceReader(sim.client)
             try:
                 sim.rollout(attach=args.attach, simulator_args=simulator_args)
             finally:

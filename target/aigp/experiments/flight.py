@@ -22,7 +22,7 @@ from target.aigp.controllers.r1_motors import Controller as MotorGates
 from target.aigp.controllers import BaseController, load_controller
 from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
 from target.aigp.experiments.r1_signals import motor_signals, r1_signals
-from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, sha256
+from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, WireRaceReader, sha256
 from target.aigp.simulator import AIGPSimulator
 
 
@@ -60,7 +60,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
             race_reader=None, course_packets=(), position_config=None, integral_gain=0.0, finish_before=None, *,
             target="vq1.r1", hz=50.0, timeout=None, startup_timeout=120.0, simulator_args=None, timesync=False, record_camera=True,
             client_type=ProcessClient, wrap_controller=None, race_status_timeout=None, extra_sources=(), control_inputs=None,
-            imu_loss_timeout=None):
+            imu_loss_timeout=None, wire_race=False):
     trace = Path(trace)
     camera = camera or record_frames
     simulator_args = (("-RenderOffScreen",) if offscreen else ()) if simulator_args is None else tuple(simulator_args)
@@ -100,11 +100,13 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
     result = None
     with recording(trace, metadata) as record, ExitStack() as cleanup:
         calls = Calls(record)
-        if race_reader is None:
+        if race_reader is None and not wire_race:
             reader_timeout = timeout if race_status_timeout is None else race_status_timeout
             race_reader = cleanup.enter_context(closing(RaceStateReader(trace.with_suffix(".native.jsonl"), reader_timeout)))
         client = client_type(calls, camera_port=5600 if camera else None, course_packets=course_packets, timesync=timesync, record_camera=record_camera,
                              preview=trace.with_suffix(".frame.jpg") if camera else None)
+        if wire_race:
+            race_reader = WireRaceReader(client)
         simulator = AIGPSimulator(RecordedController(make, record, frames=record_frames, signals=signals), target, hz=hz, client=client, timeout=timeout, startup_timeout=startup_timeout,
                                   race_status_path=trace.with_suffix(".native.jsonl"), monitor_path=trace.with_suffix(".png"), race_reader=RaceReader(calls, race_reader), clock=calls, finish_before=finish_before,
                                   launcher=Launcher(calls), race_status_timeout=race_status_timeout,
