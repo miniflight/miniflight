@@ -5,6 +5,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.spatial.transform import Rotation
 
 from miniflight.position import BodyRates, GRAVITY, collective_thrust
+from .exp005_clocked_reference import open_plan
 from .exp007_axial_drag import Controller as AxialDrag
 
 
@@ -56,7 +57,7 @@ class Controller(AxialDrag):
             return self.measurement
 
         super().__init__(trajectory, config, rate_fit, observe)
-        with np.load(trajectory, allow_pickle=False) as plan:
+        with open_plan(trajectory) as plan:
             self.centers = plan['mpc_centers']
             self.frames = plan['mpc_gate_frames']
             self.aperture, self.half_depth = plan['mpc_aperture']
