@@ -73,11 +73,13 @@ def crossing_constraints(states, gates, centers, model):
     crossing_speed = velocity[:, 1]
     slope = velocity[:, (0, 2)] / np.maximum(np.abs(crossing_speed[:, None]), 1.e-6)
     inset = model.get("gate_half_depth_m", 0.) * np.abs(slope) / model["clearance_halfspan_m"]
-    return plane_error, np.r_[(1-inset-in_plane).ravel(), (1-inset+in_plane).ravel(), crossing_speed]
+    speed_limit = model.get("gate_speed_limit_m_s")
+    speed_margin = [] if speed_limit is None else np.asarray(speed_limit) - np.linalg.norm(velocity, axis=1)
+    return plane_error, np.r_[(1-inset-in_plane).ravel(), (1-inset+in_plane).ravel(), crossing_speed, speed_margin]
 
 
 def plan(reference, model, *, callback=None, max_iterations=500, perception=None):
-    """Minimize duration with SLSQP; gate positions and six phase durations remain free."""
+    """Minimize duration while choosing crossing positions and phase durations."""
     initial, seed_jerk = reference["states"][0], reference["acceleration_rates"]
     gates = reference["gates"]
     centers = reference["gate_centers"] if "gate_centers" in reference else reference["points"][1:]
