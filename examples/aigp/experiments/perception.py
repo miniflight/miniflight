@@ -7,3 +7,11 @@ def fov_visibility(rays, half_fov, near, sharpness=10.):
     angles = np.arctan2(np.abs(rays[..., :2]), rays[..., 2:3])
     margins = np.concatenate((half_fov - angles, rays[..., 2:3] - near), axis=-1)
     return (.5 + .5*np.tanh(sharpness*margins)).prod(axis=-1)
+
+
+def bearing_information(rays, angular_variance, near):
+    """Position information from unit bearings with isotropic angular noise."""
+    distance = np.linalg.norm(rays, axis=-1)
+    bearing = rays / np.maximum(distance[..., None], 1.e-12)
+    transverse = np.eye(3) - bearing[..., :, None] * bearing[..., None, :]
+    return transverse / (angular_variance * np.maximum(distance, near)**2)[..., None, None]
