@@ -5,13 +5,13 @@ from pymavlink.dialects.v20 import common
 
 from miniflight.state import Frame
 from miniflight.replay import Calls
-from target.aigp.experiments.camera_imu.course import WireClient, GateController, alignment_step, command_specific_force, vertical_bearing
-from target.aigp.experiments.camera_imu.controller import acquisition_waypoint
-from target.aigp.experiments.camera_imu import sensors
-from target.aigp.experiments.camera_imu.motion import GateMotion,transverse_velocity
-from target.aigp.experiments.camera_imu import vision
-from target.aigp.experiments.camera_imu.gravity import vertical_planes,fit_down,GateGravity
-from target.aigp.experiments.camera_imu.score import scored_gate_passes, armed_contacts
+from examples.aigp.experiments.camera_imu.course import WireClient, GateController, alignment_step, command_specific_force, vertical_bearing
+from examples.aigp.experiments.camera_imu.controller import acquisition_waypoint
+from examples.aigp.experiments.camera_imu import sensors
+from examples.aigp.experiments.camera_imu.motion import GateMotion,transverse_velocity
+from examples.aigp.experiments.camera_imu import vision
+from examples.aigp.experiments.camera_imu.gravity import vertical_planes,fit_down,GateGravity
+from examples.aigp.experiments.camera_imu.score import scored_gate_passes, armed_contacts
 import cv2
 
 
@@ -19,7 +19,7 @@ class WireBoundaryTest(unittest.TestCase):
     def test_public_replay_exports_survive_before_any_score_exists(self):
         import gzip,json,tempfile
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.pipeline import export_public
+        from examples.aigp.experiments.camera_imu.pipeline import export_public
         rows=[dict(event='public_imu',samples=[dict(time=1.,received_at=2.,acceleration=[0.,0.,-9.81],gyro=[0.,0.,0.])]),
             dict(event='call',name='race',result=[dict(native_position=[1234.,0.,0.])])]
         with tempfile.TemporaryDirectory() as directory:
@@ -30,13 +30,13 @@ class WireBoundaryTest(unittest.TestCase):
             self.assertTrue((root/'estimator-inputs.jsonl.gz').exists());self.assertFalse((root/'score.json').exists())
 
     def test_video_tracking_requires_the_joint_filter_admission(self):
-        from target.aigp.experiments.camera_imu.video import admitted
+        from examples.aigp.experiments.camera_imu.video import admitted
         state=dict(joint_posterior=dict(last_accepted_image_time=1.))
         self.assertTrue(admitted(state,1.));self.assertFalse(admitted(state,1.1));self.assertFalse(admitted(state,.9))
         self.assertFalse(admitted(dict(joint_posterior={}),1.));self.assertTrue(admitted({},1.))
 
     def test_continuous_final_counts_filter_admissions_instead_of_detections(self):
-        from target.aigp.experiments.camera_imu.score import final_camera_updates
+        from examples.aigp.experiments.camera_imu.score import final_camera_updates
         ticks=[dict(image_id=i,image_time=t,accepted_images=i,joint_posterior=dict(last_accepted_image_time=a))
             for i,t,a in [(10,1.,1.),(11,1.1,1.),(12,1.2,1.2)]]
         self.assertEqual(final_camera_updates(ticks,True),1)
@@ -50,7 +50,7 @@ class WireBoundaryTest(unittest.TestCase):
         self.assertAlmostEqual(client.command_time(108.050),8.048)
 
     def test_final_approach_rejects_the_recorded_gate_four_miss(self):
-        from target.aigp.experiments.camera_imu.crossing import CrossingGuard,predict
+        from examples.aigp.experiments.camera_imu.crossing import CrossingGuard,predict
         # Public estimate from pipeline-validation/trial-01 at blind entry, in its approach basis.
         relative=np.array([2.384502426,2.252471136,-.05]);velocity=np.array([4.171416328,.683921486,-.075])
         direction=np.array([1.,0.,0.]);guard=CrossingGuard()
@@ -61,7 +61,7 @@ class WireBoundaryTest(unittest.TestCase):
         self.assertGreater(correction[1],2.)
 
     def test_crossing_alignment_waits_for_transverse_motion_to_settle(self):
-        from target.aigp.experiments.camera_imu.crossing import CrossingGuard
+        from examples.aigp.experiments.camera_imu.crossing import CrossingGuard
         guard=CrossingGuard();d=np.array([1.,0.,0.])
         guard.update(1,0.,[8.,1.,0.],[5.,0.,0.],d,.1)
         _,target=guard.update(1,1.,[7.,.1,0.],[0.,1.,0.],d,.1)
@@ -75,7 +75,7 @@ class WireBoundaryTest(unittest.TestCase):
 
     def test_crossing_prediction_is_invariant_to_local_yaw(self):
         from scipy.spatial.transform import Rotation
-        from target.aigp.experiments.camera_imu.crossing import predict
+        from examples.aigp.experiments.camera_imu.crossing import predict
         r=np.array([2.5,.8,-.1]);v=np.array([5.,.5,0.]);d=np.array([1.,0.,0.])
         expected=predict(r,v,d)
         for yaw in [-1.,.7,2.4]:
@@ -86,7 +86,7 @@ class WireBoundaryTest(unittest.TestCase):
     def test_unarmed_startup_failure_retains_the_original_reason(self):
         import json,tempfile
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.score import score
+        from examples.aigp.experiments.camera_imu.score import score
         error=dict(type='TimeoutError',message='sensor-only course deadline exceeded')
         rows=[dict(event='config',metadata=dict(settings=dict(continuous_course=True))),
               dict(event='result',error=error,phase='CALIBRATING',estimated_gates_passed=0)]

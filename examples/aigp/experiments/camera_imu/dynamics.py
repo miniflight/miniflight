@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import lsq_linear
 from scipy.integrate import trapezoid
 from scipy.spatial.transform import Rotation,Slerp
-from target.aigp.experiments.camera_imu import vision
+from examples.aigp.experiments.camera_imu import vision
 
 FIELDS={'time','camera_orientation','motors','image_time','image_gate','corners'}
 

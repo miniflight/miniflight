@@ -14,7 +14,7 @@ from . import continuous_control as continuous,gate_filter_live as joint,sensors
 
 def solve(prior,views,seed):
     wall=time.perf_counter_ns();payload=dict(prior=prior,views=views,seed=np.asarray(seed).tolist(),camera=vision.CAMERA_FROM_BODY.tolist(),intrinsics=vision.K.tolist())
-    completed=subprocess.run([sys.executable,'-m','target.aigp.experiments.camera_imu.localize_worker'],input=json.dumps(payload),text=True,capture_output=True,check=True)
+    completed=subprocess.run([sys.executable,'-m','examples.aigp.experiments.camera_imu.localize_worker'],input=json.dumps(payload),text=True,capture_output=True,check=True)
     data=json.loads(completed.stdout);data['profile']['wall_ns']=time.perf_counter_ns()-wall
     return data['result'],data['profile']
 

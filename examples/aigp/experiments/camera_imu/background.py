@@ -13,7 +13,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from common.math import Quaternion
 from miniflight.attitude import gyro_step
 from miniflight.vision import landmark_covariance, map_pose, triangulate_views
-from target.aigp.experiments.camera_imu import vision
+from examples.aigp.experiments.camera_imu import vision
 from target.aigp.experiments.patch_track import seeds, track
 
 ROOT = Path(sys.argv[1]).resolve()

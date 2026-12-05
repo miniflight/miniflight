@@ -5,7 +5,7 @@ import numpy as np
 import cv2
 
 from miniflight.joint import solve_window
-from target.aigp.experiments.camera_imu.vision import mapped_aperture
+from examples.aigp.experiments.camera_imu.vision import mapped_aperture
 
 
 class GateReturnTest(unittest.TestCase):

@@ -195,7 +195,7 @@ reinitializing body motion from consistent returning pixel views. Recovery
 must distinguish a fresh full opening from a partial bar, and commit to the
 IMU approach before the upward-tilted camera loses the gate. One200ms-gap run
 completed6/6 in78.66s; position MAE1.86m and velocity spikes remain unresolved.
-[Measurements and every failed trial](target/aigp/experiments/camera_imu/estimator-recovery.validation.json).
+[Measurements and every failed trial](examples/aigp/experiments/camera_imu/estimator-recovery.validation.json).
 
 References supporting this design:
 

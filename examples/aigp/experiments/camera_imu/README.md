@@ -9,8 +9,8 @@ unknown airborne starting pose and velocity against the saved map before gate1.
 Run one gate with the joint observer and continuous reference:
 
 ```sh
-python -m target.aigp.experiments.camera_imu course OUTPUT --gates 1 --speed 2 \
-  --dynamics-model target/aigp/experiments/camera_imu/thrust-response.model.json \
+python -m examples.aigp.experiments.camera_imu course OUTPUT --gates 1 --speed 2 \
+  --dynamics-model examples/aigp/experiments/camera_imu/thrust-response.model.json \
   --joint-estimator --moving-start --gyro-attitude --joint-rim --partial-gate \
   --direct-launch --continuous-path --image-time-uncertainty --upright-attitude
 ```
@@ -51,8 +51,8 @@ the bounded raw traces. Ordinary and poisoned-state process replays run before
 deletion. Canonical estimator replay remains available from the compact files:
 
 ```sh
-python -m target.aigp.experiments.camera_imu.gate_filter_events OUTPUT REPLAY
-python -m target.aigp.experiments.camera_imu.gate_filter_event_score OUTPUT REPLAY
+python -m examples.aigp.experiments.camera_imu.gate_filter_events OUTPUT REPLAY
+python -m examples.aigp.experiments.camera_imu.gate_filter_event_score OUTPUT REPLAY
 ```
 
 The first command reconstructs estimation without private fields and checks every
@@ -67,10 +67,10 @@ with one gate and joint estimation, without `--continuous-path`. Freeze a fit
 before opening the separate validation flight:
 
 ```sh
-python -m target.aigp.experiments.camera_imu.thrust_response TRAIN FIT \
-  --prior target/aigp/experiments/camera_imu/dynamics.model.json
-python -m target.aigp.experiments.camera_imu.thrust_response VALID CHECK \
-  --prior target/aigp/experiments/camera_imu/dynamics.model.json --frozen FIT/model.json
+python -m examples.aigp.experiments.camera_imu.thrust_response TRAIN FIT \
+  --prior examples/aigp/experiments/camera_imu/dynamics.model.json
+python -m examples.aigp.experiments.camera_imu.thrust_response VALID CHECK \
+  --prior examples/aigp/experiments/camera_imu/dynamics.model.json --frozen FIT/model.json
 ```
 
 The public fixture `test/fixtures/thrust_response/training` reproduces the fit.
@@ -96,9 +96,9 @@ rotational response model on an older public flight, then freeze it before a new
 flight. Forecasts hold the last command and use no future gyro, force or pixels:
 
 ```sh
-python -m target.aigp.experiments.camera_imu.proprioception fit OLD response.json \
-  --calibration target/aigp/experiments/camera_imu/thrust-response.model.json
-python -m target.aigp.experiments.camera_imu.proprioception evaluate NEW CHECK \
+python -m examples.aigp.experiments.camera_imu.proprioception fit OLD response.json \
+  --calibration examples/aigp/experiments/camera_imu/thrust-response.model.json
+python -m examples.aigp.experiments.camera_imu.proprioception evaluate NEW CHECK \
   --model response.json --estimates NEW-EXACT
 ```
 

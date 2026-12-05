@@ -1,7 +1,7 @@
 # miniflight
 
 Python control routines and vehicle adapters. The current target is the AI-GP
-flight simulator. The [camera + IMU pilot](target/aigp/experiments/camera_imu/README.md)
+flight simulator. The [camera + IMU pilot](examples/aigp/experiments/camera_imu/README.md)
 uses public sensors and our motor commands; native state is scoring-only.
 [The controller model](controller.md) defines the physics, persistent state,
 mapping/control loop and accuracy requirements for survey and racing.

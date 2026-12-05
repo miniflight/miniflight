@@ -4,8 +4,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from miniflight.gate_filter import GateFilter
 from miniflight.relocalization import locate,bootstrap,POINTS
-from target.aigp.experiments.camera_imu.vision import K,CAMERA_FROM_BODY as C
-from target.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
+from examples.aigp.experiments.camera_imu.vision import K,CAMERA_FROM_BODY as C
+from examples.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
 
 
 def scene(repeated=False,extra=False,seconds=2.3):
@@ -34,7 +34,7 @@ class RelocalizationTest(unittest.TestCase):
         self.assertLess(Rotation.from_matrix(np.array(result['rotation']).T @ R).magnitude(),.002)
 
     def test_isolated_worker_reproduces_the_numerical_pose_exactly(self):
-        from target.aigp.experiments.camera_imu.unknown_start import solve
+        from examples.aigp.experiments.camera_imu.unknown_start import solve
         prior,views,imu,*_=scene();direct=locate(prior,views,imu,C,K);isolated,profile=solve(prior,views,imu)
         self.assertEqual(isolated,direct);self.assertGreater(profile['wall_ns'],0)
 
@@ -68,8 +68,8 @@ class RelocalizationTest(unittest.TestCase):
     def test_setup_does_not_publish_a_pose_before_imu_initialization(self):
         from unittest.mock import patch
         from miniflight.replay import Calls
-        from target.aigp.experiments.camera_imu import sensors
-        from target.aigp.experiments.camera_imu.unknown_start import Controller
+        from examples.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu.unknown_start import Controller
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
         with patch.dict(sensors.SETTINGS,position_config=model):controller=Controller(Calls(),dict(target=[5.,-1.2,-.6],yaw=-.18,delay_s=8.))
         with patch.object(controller.setup,'update',return_value=None):
@@ -81,7 +81,7 @@ class RelocalizationTest(unittest.TestCase):
         from unittest.mock import patch
         from miniflight.replay import Calls
         from miniflight.state import ImuIncrement
-        from target.aigp.experiments.camera_imu import sensors,unknown_start
+        from examples.aigp.experiments.camera_imu import sensors,unknown_start
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
         with patch.dict(sensors.SETTINGS,position_config=model):gate=unknown_start.ColdGate(Calls())
         state=SimpleNamespace(time=.5,imu_increments=[ImuIncrement(.5,.01,(0.,0.,-9.81),(0.,0.,0.))])
@@ -94,18 +94,18 @@ class RelocalizationTest(unittest.TestCase):
         from unittest.mock import patch
         from miniflight.position import PositionConfig
         from miniflight.state import ImuIncrement,Frame
-        from target.aigp.experiments.camera_imu.unknown_start import ColdInertial
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu.unknown_start import ColdInertial
+        from examples.aigp.experiments.camera_imu import sensors
         prior,views,*_=scene();cold=ColdInertial(PositionConfig(.27,60.,thrust_curve=(18.,65.),body_resistance_per_m=(.047,)*3));cold.timing={}
         cold.update([ImuIncrement(float(t),.01,(0.,0.,-9.81),(0.,0.,0.)) for t in np.arange(0.,2.11,.01)])
         frames=[Frame(i,round(t*1e9),0.,np.zeros((360,640,3),np.uint8)) for i,t in enumerate(np.linspace(.01,2.,61))];seen=[]
         def check(prior,selected,*args):seen.extend(selected);return dict(accepted=False,reason='test')
-        with patch.dict(sensors.SETTINGS,map_prior=prior),patch('target.aigp.experiments.camera_imu.unknown_start.vision.aperture_candidates',return_value=np.array(views[0]['pixels'])),patch('target.aigp.experiments.camera_imu.unknown_start.locate',side_effect=check):
+        with patch.dict(sensors.SETTINGS,map_prior=prior),patch('examples.aigp.experiments.camera_imu.unknown_start.vision.aperture_candidates',return_value=np.array(views[0]['pixels'])),patch('examples.aigp.experiments.camera_imu.unknown_start.locate',side_effect=check):
             self.assertFalse(cold.acquire(frames))
         self.assertEqual(len(seen),12);self.assertGreater(seen[-1]['time']-seen[0]['time'],1.9)
 
     def test_fixed_map_scoring_does_not_remove_initial_position_error(self):
-        from target.aigp.experiments.camera_imu.gate_filter_event_score import score
+        from examples.aigp.experiments.camera_imu.gate_filter_event_score import score
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);out=root/'scored';out.mkdir();times=[.2,.8]
             (root/'score-frame.json').write_text(json.dumps(dict(yaw_rad=0.,origin_m=[0.,0.,0.],scale=1.)))

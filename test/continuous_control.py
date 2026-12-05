@@ -3,7 +3,7 @@ from unittest.mock import patch
 import numpy as np
 from miniflight.replay import Calls
 from miniflight.gate_filter import GateFilter,GateHistory
-from target.aigp.experiments.camera_imu import sensors,vision,continuous_control
+from examples.aigp.experiments.camera_imu import sensors,vision,continuous_control
 
 
 class ContinuousControlTest(unittest.TestCase):
@@ -113,7 +113,7 @@ class ContinuousControlTest(unittest.TestCase):
 
     def test_historical_measurement_cannot_keep_rejected_track_locked(self):
         from types import SimpleNamespace
-        from target.aigp.experiments.camera_imu import course
+        from examples.aigp.experiments.camera_imu import course
         c,f=self.controller();f.localization=True;f.last_visual[1]=0.;c.inertial.history.time=10.;c.inertial.sync()
         frame=SimpleNamespace(id=10)
         with patch.object(course.GateController,'observe',return_value=None):

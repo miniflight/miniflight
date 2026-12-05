@@ -1,8 +1,8 @@
 import unittest
 from types import SimpleNamespace
 import numpy as np
-from target.aigp.experiments.camera_imu.camera_gaps import CameraGaps
-from target.aigp.experiments.camera_imu.proprioception import predict
+from examples.aigp.experiments.camera_imu.camera_gaps import CameraGaps
+from examples.aigp.experiments.camera_imu.proprioception import predict
 
 
 class CameraGapTest(unittest.TestCase):

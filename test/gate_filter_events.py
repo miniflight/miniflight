@@ -4,8 +4,8 @@ from unittest.mock import patch
 import numpy as np
 from miniflight.position import PositionConfig
 from miniflight.state import ImuIncrement
-from target.aigp.experiments.camera_imu import gate_filter_live,sensors,vision
-from target.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
+from examples.aigp.experiments.camera_imu import gate_filter_live,sensors,vision
+from examples.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
 
 
 class EstimatorEventTest(unittest.TestCase):

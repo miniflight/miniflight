@@ -3,34 +3,34 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import numpy as np
 from miniflight.control import BodyRates
-from target.aigp.experiments.camera_imu import thrust_control,sensors
+from examples.aigp.experiments.camera_imu import thrust_control,sensors
 
 
 class ThrustResponseTest(unittest.TestCase):
     def test_recorded_public_fixture_reproduces_the_frozen_curve(self):
         import hashlib,gzip
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.thrust_response import windows,fit_parameters
+        from examples.aigp.experiments.camera_imu.thrust_response import windows,fit_parameters
         root=Path(__file__).parents[1];source=Path(__file__).parent/'fixtures/thrust_response'
         manifest=json.loads((source/'manifest.json').read_text())
         for name,item in manifest['files'].items():
             self.assertEqual(hashlib.sha256((source/'training'/name).read_bytes()).hexdigest(),item['sha256'])
         with gzip.open(source/'training/control.jsonl.gz','rt') as h:
             for row in map(json.loads,h):self.assertLessEqual(set(row),{'image_id','image_time','full_image_time','motor_commands','excitation'})
-        w,_=windows(source/'training',root/'target/aigp/experiments/camera_imu/dynamics.model.json')
+        w,_=windows(source/'training',root/'examples/aigp/experiments/camera_imu/dynamics.model.json')
         self.assertEqual(len(w),6)
         theta=fit_parameters(np.concatenate([r['design'] for r in w]),np.concatenate([r['target'] for r in w]))
         np.testing.assert_allclose(theta,manifest['expected_thrust_curve'],atol=1e-8)
 
     def test_collection_finish_is_not_a_gate_crossing(self):
-        from target.aigp.experiments.camera_imu import controller
+        from examples.aigp.experiments.camera_imu import controller
         c=object.__new__(controller.GateController);c.pending=[];c.completed=[];c.phase=sensors.Phase.TRACKING
         with patch.object(sensors.GateController,'update',side_effect=StopIteration('public thrust excitation complete')):
             with self.assertRaises(StopIteration):c.update((),(),None)
         self.assertEqual(c.completed,[])
 
     def test_camera_response_recovers_thrust_across_different_initial_states(self):
-        from target.aigp.experiments.camera_imu.thrust_response import conditional_system,fit_parameters
+        from examples.aigp.experiments.camera_imu.thrust_response import conditional_system,fit_parameters
         t=np.linspace(-.4,1.,71);B=np.c_[np.ones(len(t)),t+.4];theta=np.array([17.,60.]);design=[];target=[]
         for i,u in enumerate([.21,.235,.26,.285,.31,.335]):
             step=.5*(np.maximum(t,0.)**2-np.maximum(t-.3,0.)**2)
@@ -42,7 +42,7 @@ class ThrustResponseTest(unittest.TestCase):
     def test_native_fields_and_reused_validation_flights_are_rejected(self):
         import tempfile
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.thrust_response import windows,validate_provenance
+        from examples.aigp.experiments.camera_imu.thrust_response import windows,validate_provenance
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);np.savez(root/'public-inputs.npz',native_position=[1.,2.,3.])
             with self.assertRaisesRegex(ValueError,'schema'):windows(root,root/'unused.json')

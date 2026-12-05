@@ -1,14 +1,14 @@
 import gzip,json,tempfile,unittest
 from pathlib import Path
 import numpy as np
-from target.aigp.experiments.camera_imu.dynamics_inputs import export
-from target.aigp.experiments.camera_imu.dynamics import load,FIELDS
+from examples.aigp.experiments.camera_imu.dynamics_inputs import export
+from examples.aigp.experiments.camera_imu.dynamics import load,FIELDS
 
 
 class PublicCalibrationTest(unittest.TestCase):
     def test_replay_uses_only_its_recorded_configuration_and_restores_the_caller(self):
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import runner,sensors
+        from examples.aigp.experiments.camera_imu import runner,sensors
         metadata=dict(process='public_camera_imu_course',revision='test',settings=dict(continuous_course=True))
         def inspect(*args,**kwargs):
             self.assertFalse(sensors.SETTINGS.get('upright_attitude',False));self.assertFalse(sensors.SETTINGS.get('image_time_uncertainty',False))
@@ -21,7 +21,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_public_course_rejects_native_fitted_default_before_launch(self):
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import runner,sensors
+        from examples.aigp.experiments.camera_imu import runner,sensors
         with patch.dict(sensors.SETTINGS,position_config=None),patch.object(runner.native,'launch',side_effect=AssertionError('launched')):
             with self.assertRaisesRegex(ValueError,'publicly identified'):
                 runner.public_course(Path('/unused'),-.5)
@@ -30,7 +30,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_archived_process_replay_names_its_recorded_revision(self):
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import runner,sensors
+        from examples.aigp.experiments.camera_imu import runner,sensors
         settings=dict(sensors.SETTINGS)
         for process,archived in [('camera_imu',{}),('public_camera_imu_course',dict(continuous_course=True,route_prior={'points':{}}))]:
             with tempfile.TemporaryDirectory() as directory,patch.object(runner,'execute',side_effect=AssertionError('controller executed')):
@@ -41,7 +41,7 @@ class PublicCalibrationTest(unittest.TestCase):
         self.assertEqual(sensors.SETTINGS,settings)
 
     def test_client_delay_uses_receipt_and_send_return_without_exposure_claim(self):
-        from target.aigp.experiments.camera_imu.pipeline_latency import measure
+        from examples.aigp.experiments.camera_imu.pipeline_latency import measure
         data=dict(motor_sent_host_time=np.array([9.,10.05,10.15,11.]),imu_received_at=np.array([10.04,10.14]),
             frame_id=np.array([1,2]),frame_received_at=np.array([10.,10.1]))
         # Two constraints from one frame count once, after the last constraint is ready.
@@ -58,7 +58,7 @@ class PublicCalibrationTest(unittest.TestCase):
         self.assertEqual(unarmed['latest_imu_receipt_to_send_return_ms']['count'],0)
 
     def test_pipeline_reports_wall_cpu_and_host_time_separately(self):
-        from target.aigp.experiments.camera_imu.pipeline import analyze
+        from examples.aigp.experiments.camera_imu.pipeline import analyze
         rows=[dict(event='call',name='arm',host_time=1000.,arguments=dict(armed=True)),
               dict(event='call',name='send',host_time=1000.5,arguments=dict(kind='MotorControls',outputs=[.25]*4)),
               dict(event='profile',scope='controller',host_time=1001.,stages=dict(controller_total=dict(wall_ns=3000000,thread_cpu_ns=2000000,calls=1)))]
@@ -74,7 +74,7 @@ class PublicCalibrationTest(unittest.TestCase):
             self.assertTrue((root/'public-inputs.npz').exists())
 
     def test_pipeline_input_export_drops_native_and_fused_fields(self):
-        from target.aigp.experiments.camera_imu.pipeline import collect
+        from examples.aigp.experiments.camera_imu.pipeline import collect
         rows=[dict(event='public_imu',samples=[dict(time=1.,received_at=1001.,acceleration=[0.,0.,-9.81],gyro=[.1,.2,.3],native_position=[99]*3)]),
               dict(event='public_camera',image_id=3,header_time_ns=1000000000000,estimated_time_ns=1000000000,received_at=1001.,shape=[360,640,3]),
               dict(event='call',name='send',host_time=1001.,arguments=dict(kind='MotorControls',outputs=[.25]*4)),
@@ -89,7 +89,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_pixel_identity_precedes_depth_for_full_and_partial_views(self):
         import cv2
-        from target.aigp.experiments.camera_imu.partial import same_red_component
+        from examples.aigp.experiments.camera_imu.partial import same_red_component
         image=np.zeros((360,640,3),np.uint8)
         cv2.rectangle(image,(100,120),(300,359),(0,0,220),-1)
         cv2.rectangle(image,(125,145),(275,335),(0,0,0),-1)
@@ -105,7 +105,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch
         from common.math import Quaternion
         from miniflight.state import Frame
-        from target.aigp.experiments.camera_imu import sensors,controller,vision
+        from examples.aigp.experiments.camera_imu import sensors,controller,vision
         camera=vision.CAMERA_FROM_BODY.T;near=np.array([15.,0.,3.]);far=np.array([40.,0.,2.])
         top_world=near+np.array([[0.,-1.5,-1.6],[0.,1.5,-1.6]])
         projected=top_world @ camera @ vision.K.T;top=projected[:,:2]/projected[:,2,None]
@@ -139,7 +139,7 @@ class PublicCalibrationTest(unittest.TestCase):
             np.testing.assert_allclose(c.anchor,near,atol=1e-9);self.assertIsNone(c.last_image_id)
 
     def test_partial_measurement_cannot_keep_a_different_gate_fresh(self):
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         c=object.__new__(sensors.GateController);c.gate_number=3;c.last_image_time=1.
         c.camera_observation=dict(capture_time=1.)
         c.partial_observation=dict(gate_number=3,capture_time=2.)
@@ -152,7 +152,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from types import SimpleNamespace
         from common.math import Quaternion
         from miniflight.state import Frame
-        from target.aigp.experiments.camera_imu import sensors,vision
+        from examples.aigp.experiments.camera_imu import sensors,vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.setup_started=1.
@@ -166,7 +166,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_clipped_frame_retains_two_measured_top_corners(self):
         import cv2
-        from target.aigp.experiments.camera_imu.partial import outer_top
+        from examples.aigp.experiments.camera_imu.partial import outer_top
         image=cv2.imread(str(Path(__file__).parent/'fixtures/clipped_gate.jpg'))
         top,residual=outer_top(image)
         np.testing.assert_allclose(top,[[197.,319.],[354.,319.]],atol=1.)
@@ -175,8 +175,8 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_rim_dimensions_come_from_a_complete_pixel_view(self):
         from scipy.spatial.transform import Rotation
-        from target.aigp.experiments.camera_imu import vision
-        from target.aigp.experiments.camera_imu.partial import measure_rim
+        from examples.aigp.experiments.camera_imu import vision
+        from examples.aigp.experiments.camera_imu.partial import measure_rim
         camera=Rotation.from_euler('xyz',[.1,-.1,.05]).as_matrix() @ vision.CAMERA_FROM_BODY.T
         opening=np.array([[10.,-.75,-.75],[10.,.75,-.75],[10.,.75,.75],[10.,-.75,.75]])
         outer=np.array([[10.,-1.5,-1.6],[10.,1.5,-1.6]])
@@ -188,8 +188,8 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_two_top_corners_recover_metric_position_with_gravity(self):
         from scipy.spatial.transform import Rotation
-        from target.aigp.experiments.camera_imu import vision
-        from target.aigp.experiments.camera_imu.partial import relative_from_top,predicted_aperture
+        from examples.aigp.experiments.camera_imu import vision
+        from examples.aigp.experiments.camera_imu.partial import relative_from_top,predicted_aperture
         width,offset=3.,1.6
         for center in [np.array([10.,2.,3.]),np.array([8.,-1.,-2.])]:
             for yaw in [-.2,.1]:
@@ -211,7 +211,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch
         from types import SimpleNamespace
         from common.math import Quaternion
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.)
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         with patch.dict(sensors.SETTINGS,position_config=config,visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
@@ -224,7 +224,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch
         from types import SimpleNamespace
         from common.math import Quaternion
-        from target.aigp.experiments.camera_imu import sensors,vision
+        from examples.aigp.experiments.camera_imu import sensors,vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.locked=1;c.setup_started=0.;c.setup_steady=.5
@@ -241,7 +241,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_supplied_model_never_reads_the_native_calibration_fixture(self):
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[10.,100.],body_resistance_per_m=[.05,.05,.1])
         with patch.dict(sensors.SETTINGS,position_config=config),patch.object(Path,'read_text',side_effect=AssertionError('native fixture read')):
             controller=sensors.GateController()

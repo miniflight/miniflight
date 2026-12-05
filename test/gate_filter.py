@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
 from miniflight.gate_filter import GateFilter,GateHistory
-from target.aigp.experiments.camera_imu.vision import CAMERA_FROM_BODY,K
+from examples.aigp.experiments.camera_imu.vision import CAMERA_FROM_BODY,K
 
 POINTS=.75*np.array([[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1]])
 
@@ -61,7 +61,7 @@ class JointGateTest(unittest.TestCase):
         from unittest.mock import patch
         from miniflight.replay import Calls
         from miniflight.state import Frame
-        from target.aigp.experiments.camera_imu import gate_filter_live,sensors
+        from examples.aigp.experiments.camera_imu import gate_filter_live,sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=(18.,65.),body_resistance_per_m=(.047,)*3)
         with patch.dict(sensors.SETTINGS,position_config=config,joint_rim=True,partial_gate=True):
             c=gate_filter_live.GateController(Calls());c.locked=1;c.gate_number=1
@@ -74,8 +74,8 @@ class JointGateTest(unittest.TestCase):
 
     def test_full_rim_factor_contains_measured_outer_corners_of_the_same_gate(self):
         import cv2
-        from target.aigp.experiments.camera_imu.gate_filter_live import full_rim_observation
-        from target.aigp.experiments.camera_imu.vision import best_pose
+        from examples.aigp.experiments.camera_imu.gate_filter_live import full_rim_observation
+        from examples.aigp.experiments.camera_imu.vision import best_pose
         def pixels(points):
             camera=(np.array(points)+[12.,0.,-.4]) @ CAMERA_FROM_BODY.T;h=camera @ K.T
             return h[:,:2]/h[:,2,None]
@@ -86,7 +86,7 @@ class JointGateTest(unittest.TestCase):
         np.testing.assert_allclose([measured[1]['width_m'],measured[1]['center_to_top_m']],[2.8,1.35],atol=.08)
         from unittest.mock import patch
         bad=measured[0].copy();bad[0,0]-=35.
-        with patch('target.aigp.experiments.camera_imu.gate_filter_live.outer_top',return_value=(bad,.1)),patch('target.aigp.experiments.camera_imu.gate_filter_live.same_red_component',return_value=True):
+        with patch('examples.aigp.experiments.camera_imu.gate_filter_live.outer_top',return_value=(bad,.1)),patch('examples.aigp.experiments.camera_imu.gate_filter_live.same_red_component',return_value=True):
             self.assertIsNone(full_rim_observation(image,aperture,best_pose(aperture)))
 
     def test_partial_pixels_cannot_replace_a_metric_landmark_in_joint_rim_mode(self):
@@ -122,7 +122,7 @@ class JointGateTest(unittest.TestCase):
         self.assertGreater(np.linalg.norm(f.P[:6,6:9]),0.)
 
     def test_extended_visual_budget_requires_a_far_known_precise_height_maneuver(self):
-        from target.aigp.experiments.camera_imu.gate_filter_live import outage_budget
+        from examples.aigp.experiments.camera_imu.gate_filter_live import outage_budget
         r=np.array([30.,1.,10.]);d=np.array([1.,0.,0.]);P=np.eye(3)*.1**2
         budget=outage_budget(r,P,d,True);self.assertEqual(budget['budget_s'],4.5)
         self.assertEqual(outage_budget(r,P,d,False)['budget_s'],2.)
@@ -155,7 +155,7 @@ class JointGateTest(unittest.TestCase):
         from unittest.mock import patch
         from common.math import Quaternion
         from miniflight.position import PositionConfig
-        from target.aigp.experiments.camera_imu import gate_filter_live,course,sensors
+        from examples.aigp.experiments.camera_imu import gate_filter_live,course,sensors
         c=object.__new__(gate_filter_live.GateController);c.phase=sensors.Phase.SHIFTING;c.launch_cleared=False;c.signal={}
         c.config=PositionConfig(.27,60.,thrust_curve=(8.,106.));c.inertial=SimpleNamespace(position=np.array([0.,0.,-.1]),rotation=Quaternion.from_euler(0.,-.3,0.))
         request=c.drive(np.array([0.,-.5,-1.]));self.assertEqual((request.roll_rate,request.pitch_rate,request.yaw_rate),(0.,0.,0.));self.assertGreater(request.thrust,.27)
@@ -182,7 +182,7 @@ class JointGateTest(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
         from common.math import Quaternion
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         settings=dict(position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True,continuous_origin=True,moving_start=True)
         with patch.dict(sensors.SETTINGS,**settings),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
@@ -200,7 +200,7 @@ class JointGateTest(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
         from common.math import Quaternion
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         settings=dict(position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True,continuous_origin=True,moving_start=True,direct_launch=True,shift_right_m=.5)
         with patch.dict(sensors.SETTINGS,**settings),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
@@ -222,7 +222,7 @@ class JointGateTest(unittest.TestCase):
 
     def test_joint_anchor_always_reads_the_current_posterior(self):
         from types import SimpleNamespace
-        from target.aigp.experiments.camera_imu.gate_filter_live import GateController
+        from examples.aigp.experiments.camera_imu.gate_filter_live import GateController
         f=filter();c=object.__new__(GateController);c.gate_number=1;c.inertial=SimpleNamespace(history=GateHistory(f,0.,[0.,0.,0.]))
         c.anchor=np.array([999.]*3)
         np.testing.assert_array_equal(c.anchor,f.gates[1][1])
@@ -241,10 +241,10 @@ class JointGateTest(unittest.TestCase):
     def test_recorded_braking_failure_improves_all_four_quantities(self):
         import contextlib,io,tempfile
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.gate_filter_replay import run
-        from target.aigp.experiments.camera_imu.gate_filter_score import score
+        from examples.aigp.experiments.camera_imu.gate_filter_replay import run
+        from examples.aigp.experiments.camera_imu.gate_filter_score import score
         source=Path(__file__).parent/'fixtures/joint_braking'
-        model=Path(__file__).parents[1]/'target/aigp/experiments/camera_imu/dynamics.model.json'
+        model=Path(__file__).parents[1]/'examples/aigp/experiments/camera_imu/dynamics.model.json'
         with tempfile.TemporaryDirectory() as directory,contextlib.redirect_stdout(io.StringIO()):
             output=Path(directory)/'replay';d=run(source,output,model,source/'public-tracks.jsonl.gz');s=score(source,output,render=False)
             for quantity in ['position','velocity','attitude','depth']:
@@ -259,7 +259,7 @@ class JointGateTest(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
         from common.math import Quaternion
-        from target.aigp.experiments.camera_imu import sensors
+        from examples.aigp.experiments.camera_imu import sensors
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=10.03)
         with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.locked=1;c.setup_started=0.;c.setup_steady=9.62
@@ -279,7 +279,7 @@ class JointGateTest(unittest.TestCase):
     def test_joint_one_gate_feedback_cannot_run_blind_for_thirty_seconds(self):
         from types import SimpleNamespace
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import gate_filter_live,course,sensors
+        from examples.aigp.experiments.camera_imu import gate_filter_live,course,sensors
         c=object.__new__(gate_filter_live.GateController);c.locked=0;c.phase=sensors.Phase.TRACKING;c.signal={}
         c.inertial=SimpleNamespace(time=5.);c.measurement_time=lambda:2.
         with patch.object(course.GateController,'update',return_value=None):
@@ -297,7 +297,7 @@ class JointGateTest(unittest.TestCase):
 
     def test_live_origin_shift_preserves_joint_relative_geometry_and_covariance(self):
         from miniflight.position import PositionConfig
-        from target.aigp.experiments.camera_imu.gate_filter_live import Inertial
+        from examples.aigp.experiments.camera_imu.gate_filter_live import Inertial
         f=filter();observer=Inertial(PositionConfig(.27,60.,thrust_curve=(8.,106.),body_resistance_per_m=(.05,)*3))
         observer.history=GateHistory(f,1.,[0.,0.,0.]);observer.times=[1.];observer.positions=[f.p.copy()]
         observer.velocities=[f.v.copy()];observer.rotations=[f.R @ CAMERA_FROM_BODY.T]
@@ -318,7 +318,7 @@ class JointGateTest(unittest.TestCase):
     def test_track_export_is_independent_of_previous_motion_estimates(self):
         import gzip,json,tempfile
         from pathlib import Path
-        from target.aigp.experiments.camera_imu.gate_filter_inputs import export
+        from examples.aigp.experiments.camera_imu.gate_filter_inputs import export
         row=dict(gate_number=1,motor_commands=[.27]*4,position=[100]*3,velocity=[100]*3,camera_orientation=np.eye(3).tolist(),
             camera_observation=dict(image_id=7,capture_time=1.,corners=[[1,2],[3,2],[3,4],[1,4]],reprojection_rmse_px=.2))
         with tempfile.TemporaryDirectory() as temporary:
@@ -433,7 +433,7 @@ class LocalizationRecoveryTest(unittest.TestCase):
         from types import SimpleNamespace
         from collections import Counter
         from unittest.mock import patch
-        from target.aigp.experiments.camera_imu import gate_filter_live as live,sensors
+        from examples.aigp.experiments.camera_imu import gate_filter_live as live,sensors
         f=filter();f.localization=True;f.add_rim(3.,1.5,.1);expected,_=f.measurement(1,None,rim=True)
         c=SimpleNamespace(inertial=SimpleNamespace(history=SimpleNamespace(filter=f)),locked=1,gate_number=1,record_visual=lambda *a,**kw:None,gate_relative=lambda:f.relative(1)[0],association_counts=Counter(),partial_observation=None)
         frame=SimpleNamespace(id=1,bgr=np.zeros((1,1,3),np.uint8))

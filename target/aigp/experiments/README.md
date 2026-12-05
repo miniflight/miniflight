@@ -3,7 +3,7 @@
 These tools are optional. The simulator loads recording tools when `--record` is
 requested; gate controllers do not import them.
 
-The [camera/IMU experiment](camera_imu/README.md) builds its pinned VQ1 sensor
+The [camera/IMU experiment](../../../examples/aigp/experiments/camera_imu/README.md) builds its pinned VQ1 sensor
 probes, flies two gates continuously, and records exact process replay and
 native scoring.
 
