@@ -1,7 +1,5 @@
 # Controllers
 
-The [classical racing experiments](classical/README.md) use numbered Python modules.
-
 Write one file in this directory and export `Controller(BaseController)`:
 
 ```python

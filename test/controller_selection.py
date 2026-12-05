@@ -1,9 +1,13 @@
+import sys
+from types import SimpleNamespace
 import unittest
-from target.aigp.controllers import get_available_controllers, load_controller
+from unittest.mock import patch
+
+from target.aigp.controllers import BaseController, load_controller
 
 
 class ControllerSelectionTest(unittest.TestCase):
-    def test_grouped_experiment_by_filename(self):
-        module = "classical.exp010_predictive_contour"
-        self.assertIn(module, get_available_controllers())
-        self.assertIs(load_controller(module), load_controller("exp010_predictive_contour"))
+    def test_external_controller(self):
+        module = SimpleNamespace(Controller=BaseController)
+        with patch.dict(sys.modules, {"research.pilot": module}):
+            self.assertIs(load_controller("research.pilot"), BaseController)
