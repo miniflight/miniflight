@@ -54,13 +54,13 @@ def motion_constraints(initial, jerk, intervals, model):
 
 
 def crossing_constraints(states, gates, centers, model):
-    """Plane equality and clearance/direction margins in the measured R1 gate frame."""
-    axes = np.asarray(model["gate_axes_ned"])
-    offsets = (states[gates, 0] - centers) @ axes.T
+    """Plane equality and clearance and direction margins in each gate frame."""
+    axes = np.broadcast_to(model["gate_axes_ned"], (len(gates), 3, 3))
+    offsets = np.einsum("gij,gj->gi", axes, states[gates, 0] - centers)
     phase_lengths = np.linalg.norm(np.diff(np.vstack((states[0, 0], centers)), axis=0), axis=1)
     plane_error = offsets[:, 1] / phase_lengths
     in_plane = offsets[:, (0, 2)] / model["clearance_halfspan_m"]
-    crossing_speed = states[gates, 1] @ axes[1]
+    crossing_speed = np.einsum("gi,gi->g", axes[:, 1], states[gates, 1])
     return plane_error, np.r_[(1-in_plane).ravel(), (1+in_plane).ravel(), crossing_speed]
 
 
