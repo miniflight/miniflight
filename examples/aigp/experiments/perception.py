@@ -41,3 +41,10 @@ def thrust_axis_pose(quaternions, rates, offset, offset_rate):
     rotated = turn.inv().apply(rates)
     rotated[..., 2] += offset_rate
     return (Rotation.from_quat(quaternions) * turn).as_quat(), rotated
+
+
+def camera_landmarks(position, attitude, corners, normals, camera_from_body):
+    """Express world gate corners and normals at the supplied camera position."""
+    frame = camera_from_body @ Rotation.from_quat(attitude).inv().as_matrix()
+    rays = np.einsum("...ij,...gkj->...gki", frame, corners - position[..., None, None, :])
+    return rays, np.einsum("...ij,gj->...gi", frame, normals)
