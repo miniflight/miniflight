@@ -93,7 +93,7 @@ def warped(previous, position, orientation, method):
     return pixels[:, :2] / pixels[:, 2:]
 
 
-def aperture_candidates(image, close_gaps=False, largest_rim=False, strict=False):
+def aperture_candidates(image, close_gaps=False, largest_rim=False, strict=False, *, with_pose=False):
     # An enclosed hole uses all four sides of the rim. Prefer the largest hole
     # that survives the same edge fitter rather than the strongest red peak.
     blue, green, red = cv2.split(image.astype(np.float32) / 255)
@@ -123,7 +123,7 @@ def aperture_candidates(image, close_gaps=False, largest_rim=False, strict=False
         corners = refine(image, fit[0],minimum_supported=4 if strict else 2,red_edges=strict)
         pose=best_pose(corners)
         if pose is not None and (not strict or (pose[0]<=1. and np.all(corners>=1) and np.all(corners<[639,359]))):
-            yield corners
+            yield (corners, pose) if with_pose else corners
 
 
 def nearest_aperture(image, close_gaps=False, largest_rim=False, strict=False):

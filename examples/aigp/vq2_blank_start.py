@@ -8,7 +8,7 @@ import numpy as np
 from miniflight import Ned, vehicle
 from miniflight.attitude import stationary_rotation
 from target.aigp.controllers import BaseController
-from .experiments.camera_imu.vision import CAMERA_FROM_BODY, best_pose, nearest_aperture
+from .experiments.camera_imu.vision import CAMERA_FROM_BODY, aperture_candidates
 
 
 class Controller(BaseController):
@@ -31,7 +31,7 @@ class Controller(BaseController):
         for frame in frames:
             if abs(frame.received_at - state.received_at) > .1:
                 continue
-            pose = best_pose(nearest_aperture(frame.bgr, close_gaps=True))
+            _, pose = next(aperture_candidates(frame.bgr, close_gaps=True, with_pose=True), (None, None))
             if pose is not None and pose[0] <= 2.:
                 self.centers.append(camera_to_grid @ pose[2])
         if len(self.centers) < self.centers.maxlen:
