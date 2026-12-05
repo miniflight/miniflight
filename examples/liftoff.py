@@ -1,16 +1,27 @@
-"""Known-map Field Day controller. Positions are in metres in local NED."""
+"""Fly one Field Day lap from Liftoff's published gate poses and vehicle pose."""
 
+import argparse
+from contextlib import closing
 from dataclasses import replace
 from math import cos
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
 
 import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 from scipy.spatial.transform import Rotation
 
-from miniflight import BodyRates
+from miniflight import BodyRates, Vehicle, run
+from miniflight.diagnostics import JsonLines
 from miniflight.position import PositionConfig, acceleration_control, position_control, trajectory_acceleration
+from target.liftoff.client import SimulatorClient, unity_to_ned
+from target.liftoff.native import RUNTIME, launch
 
 
+MENU = ("SINGLE PLAYER", "RACE", "RACE Show everyone what you got! Pick a race and shatter the record time.",
+        "STRAW BALE", "FIELD DAY", "SELECT")
+STICK_RATES = (7., -7., 6.)  # signed rad/s per unit stick for the default Field Day quad
 DRAG = np.array([.02495, .02495, .3373])
 HOVER = PositionConfig(.31, 32., position_gain=1.2, velocity_gain=1.8, attitude_gain=5.,
                        max_speed=7.9, max_acceleration=3.5, max_tilt=.33, max_rate=2.)
@@ -100,3 +111,63 @@ class Controller:
             command = acceleration_control(RACE, demand, attitude, yaw)
         rates = np.clip((command.roll_rate, command.pitch_rate, command.yaw_rate), -self.rate_limits, self.rate_limits)
         return BodyRates(*rates, min(command.thrust, .66))
+
+
+def fly(runtime):
+    with TemporaryDirectory(prefix="miniflight-liftoff-") as directory, \
+         launch(runtime, run_dir=directory, menu=MENU) as session, \
+         closing(JsonLines(session.race_status_path)) as scores:
+        vehicle = Vehicle(SimulatorClient(session.pose_file, session.control_port, rate_scale=STICK_RATES))
+        controller = gates = None
+        status, gate = {}, 0
+        deadline, last_arm = monotonic() + 50., -float("inf")
+
+        def receive(now):
+            nonlocal controller, gates, status, gate, deadline, last_arm
+            for row in scores.poll():
+                if "gates" in row:
+                    gates = row["gates"]
+                    continue
+                status = row
+                if not status["valid"] or status["collisions"]:
+                    raise RuntimeError(f"Field Day failed at {gate} gates: {status}")
+                if gates and status["active_gate_index"] != gate:
+                    gate = status["active_gate_index"]
+                    print(f"{gate}/{len(gates)} gates in {status['time_seconds']:.2f}s", flush=True)
+                    if gate == len(gates):
+                        raise StopIteration
+            if session.process.poll() is not None or now >= deadline:
+                raise RuntimeError(f"Liftoff stopped before the lap finished: {status}")
+            state = vehicle.read(timeout=0)
+            if state is None or not gates:
+                return None
+            if not status.get("armed") and now - last_arm >= 1.:
+                vehicle.arm()
+                last_arm = now
+            if not (status.get("armed") and status.get("started")):
+                vehicle.send(BodyRates())
+                return None
+            if controller is None:
+                centers = np.array([unity_to_ned(g["center"]) for g in gates])
+                normals = np.array([unity_to_ned(g["normal"]) for g in gates])
+                controller = Controller(state.motion.position, centers, normals, .3 * np.abs(STICK_RATES))
+                deadline = now + 150.
+            return (state,)
+
+        vehicle.connect()
+        try:
+            run(receive, lambda state: controller.update(state), vehicle.send)
+        except StopIteration:
+            pass
+        finally:
+            try:
+                if session.process.poll() is None:
+                    vehicle.disarm()
+            finally:
+                vehicle.disconnect()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--runtime", type=Path, default=RUNTIME)
+    fly(parser.parse_args().runtime)

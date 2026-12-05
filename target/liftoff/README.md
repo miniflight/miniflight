@@ -17,6 +17,13 @@ cp "$runtime/build/LiftoffBridge.dll" "$runtime/BepInEx/plugins/"
 Place an `aigpgate` asset bundle next to the launcher to replace fabric arches on
 the loaded race. The Unity plugin applies the replacement when it reads the course.
 
+From the repository root, fly one Field Day lap using the published course and vehicle pose.
+
+```sh
+python3.11 -m pip install -e ".[planning]"
+python3.11 -m examples.liftoff
+```
+
 `native.launch(run_dir=..., menu=...)` returns the process, pose and race paths,
 and the stick port. Bind `client.SimulatorClient(pose_file, control_port, rate_scale=...)`
 to a `Vehicle` and use `miniflight.run`. The signed rate scales calibrate the selected
