@@ -1,7 +1,7 @@
 """Record native execution and verify the R1 race when requested."""
 
 import argparse
-from contextlib import ExitStack, closing
+from contextlib import ExitStack, closing, suppress
 from dataclasses import asdict
 from functools import partial
 import json
@@ -118,6 +118,11 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
                                   imu_loss_timeout=imu_loss_timeout)
         try:
             result = simulator.rollout(attach=attach, simulator_args=simulator_args)
+        except Exception:
+            if simulator.monitor.motion:
+                with suppress(OSError):
+                    simulator.monitor.save(trace.with_suffix(".csv"))
+            raise
         finally:
             record(event="result", connection_closed=not client.connected,
                    returned=None if result is None else asdict(result),
