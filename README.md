@@ -1,5 +1,7 @@
 # miniflight
 
+Miniflight’s original code is [MIT licensed](LICENSE). Third-party material retains its own terms.
+
 Python control routines and vehicle adapters. The current target is the AI-GP
 flight simulator. The [camera + IMU pilot](target/aigp/experiments/camera_imu/README.md)
 uses public sensors and our motor commands; native state is scoring-only.
