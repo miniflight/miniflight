@@ -30,6 +30,15 @@ def integrate_motion(initial, jerk, intervals):
     return np.stack((positions, velocities, accelerations), axis=1)
 
 
+def sample_path(path, speed_squared, progress):
+    q = speed_squared(progress)
+    speed = np.sqrt(q)
+    tangent = path(progress, 1)
+    acceleration = q[:, None] * path(progress, 2) + .5 * speed_squared(progress, 1)[:, None] * tangent
+    intervals = 2. * np.diff(progress) / (speed[:-1] + speed[1:])
+    return np.r_[0., np.cumsum(intervals)], np.stack((path(progress), speed[:, None] * tangent, acceleration), axis=1)
+
+
 def motion_constraints(initial, jerk, intervals, model):
     """Nonnegative margins for force, speed, tilt and thrust-direction slew."""
     dense = integrate_motion(initial, np.repeat(jerk, 4, axis=0), np.repeat(intervals / 4, 4))
