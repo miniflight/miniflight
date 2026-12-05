@@ -260,6 +260,7 @@ def main(argv=None):
     operation.add_argument("--prepare", choices=VERSIONS, help="extract and configure a simulator without launching it")
     parser.add_argument("--attach", action="store_true", help="control an already running simulator")
     parser.add_argument("--sim", choices=("stock", "lean"), help="stock attaches to an open VQ2 race; lean uses the local adapter")
+    parser.add_argument("--headless", action="store_true", help="render the launched simulator offscreen")
     parser.add_argument("--hz", type=float)
     parser.add_argument("--startup-timeout", type=float)
     parser.add_argument("--record", type=Path, help="record this program run for full process replay")
@@ -269,6 +270,8 @@ def main(argv=None):
     args = parser.parse_args(argv[:boundary])
     if args.sim is not None and args.target is None:
         parser.error("--sim requires a target")
+    if args.headless and (args.target is None or args.attach or args.sim == "stock"):
+        parser.error("--headless requires a simulator launched by Miniflight")
     if args.sim == "stock":
         if args.target not in ("vq2.r1", "vq2.r2"):
             parser.error("--sim stock requires a VQ2 target")
@@ -283,6 +286,8 @@ def main(argv=None):
     if args.timesync and args.record is None:
         parser.error("--timesync requires --record")
     simulator_args = argv[boundary + 1:]
+    if args.headless:
+        simulator_args.insert(0, "-RenderOffScreen")
     if args.prepare:
         if args.controller or simulator_args or args.hz is not None or args.startup_timeout is not None or args.record:
             parser.error("--prepare cannot be combined with run options")
