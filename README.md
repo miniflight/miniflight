@@ -1,78 +1,26 @@
-# miniflight
+# Classical racing experiments
 
-Miniflight’s original code is [MIT licensed](LICENSE). Third-party material retains its own terms.
+Install Miniflight with its AIGP dependencies and put this checkout on the Python path.
+An experiment supplies its own estimator and any inputs its controller needs.
+See the [exp010 replay inputs](exp010_vq2/README.md) for its constructor.
 
-Python control routines and vehicle adapters. The current target is the AI-GP
-flight simulator. The [camera + IMU pilot](target/aigp/experiments/camera_imu/README.md)
-uses public sensors and our motor commands; native state is scoring-only.
-[The controller model](controller.md) defines the physics, persistent state,
-mapping/control loop and accuracy requirements for survey and racing.
+- [exp005](miniflight_racing/exp005_clocked_reference.py) follows a timed position and attitude trajectory.
+- [exp006](miniflight_racing/exp006_contour_clock.py) projects the estimated position onto the path and tracks schedule lag.
+- [exp007](miniflight_racing/exp007_axial_drag.py) includes drag along the body thrust axis.
+- [exp008](miniflight_racing/exp008_aperture_feedback.py) applies bounded feedback from a table of crossing gains.
+- [exp009](miniflight_racing/exp009_progress_reference.py) follows projected progress with zero schedule correction.
+- [exp010](miniflight_racing/exp010_predictive_contour.py) computes body rates and collective against the next two aperture constraints on the whole-course reference.
+- [exp012](miniflight_racing/exp012_vectorized_contour.py) batches the exp010 calculation for a latency comparison.
 
-`r1_beautiful` is a privileged simulator baseline. It initializes attitude from stationary specific
-force and one native heading, then propagates the full rotation with the gyro.
-Position, velocity and course/reference remain privileged. The follower computes
-PID feedback and sends body rates and thrust; VQ1 supplies rate control, mixing
-and physics for that command plane.
+Stock VQ2 Practice batches on the 18.728 s reference counted every attempt, including resets. A clean lap requires 17 gate credits and zero contacts.
 
-The core spine is [`run(receive, update, send, hz=50)`](miniflight/loop.py).
-`receive(now)` supplies a tuple of controller inputs, or `None` while waiting.
-`update(*inputs)` computes a command; `send(command)` delivers it at the external
-system's supported control boundary. Inputs retain their own timestamps.
-The adapter owns decoding, calibration, freshness checks, startup and shutdown.
-`target/aigp` supplies that edge; the core loop and numerical routines do not import it.
-`Vehicle` is the program-facing surface for reading signals and issuing commands.
-`Target` is the backend boundary to extend for hardware and later code generation;
-compiler lowering is not implemented yet. Live AIGP flights and process replay
-use the same `Vehicle` receive and send path.
-Programs use `from miniflight import vehicle`, then operations such as
-`vehicle.body_rates(...)`. Startup binds one Target; shutdown releases it.
+| Version and plan SHA prefix | Attempts | Powered | Clean | Best clean lap |
+| --- | ---: | ---: | ---: | ---: |
+| exp010, `cf4cc725` | 10 | 10 | 2 | 18.729 s |
+| exp010, `1b8d1b07`, calibrated collective | 20 | 19 | 8 | 18.773 s |
+| exp012, `1b8d1b07`, calibrated collective | 6 | 5 | 0 | — |
+| exp010, `1b8d1b07`, paired IMU impulse filter | 8 | 7 | 3 | 18.756 s |
+| exp010, `1b8d1b07`, extra gate-edge observations | 8 | 8 | 3 | 18.746 s |
+| exp010, `1b8d1b07`, both sensor changes | 10 | 10 | 3 | 18.720 s |
 
-The [velocity program](examples/velocity_ned.py) reads `State`, keeps its own
-start time, and returns `VelocityNed` commands. It first climbs at least one metre
-above its starting position, then requests northward motion for two seconds.
-It finishes after requesting zero velocity and observing a new motion sample
-below 0.1 m/s. The maneuver must complete within eight device seconds.
-It imports no target code.
-Its [AIGP wrapper](examples/aigp/velocity_ned.py) waits for native GO, then passes
-`vehicle.state` to the program:
-
-```sh
-python3.11 -m target.aigp.simulator vq1.r1 --controller examples.aigp.velocity_ned
-```
-
-Add `--record /tmp/velocity.jsonl` to retain the native process, packets, commands,
-and result. Replay it with `python3.11 -m target.aigp.experiments.process_replay /tmp/velocity.jsonl`.
-
-Install the [runtime](target/aigp/README.md#setup), then run from the repository root:
-
-```sh
-git lfs install
-git lfs pull
-python3.11 -m pip install -e ".[aigp]"
-python3.11 -m target.aigp.simulator vq1.r1 --controller r1_beautiful
-```
-
-The runner waits for GO, arms, calls the controller at 50 Hz, and sends its
-commands. Native finish or Ctrl+C ends control and closes the simulator it launched.
-
-The controller implements `update(telemetry, frames, race_state)`:
-
-- `telemetry`: new MAVLink packets, with original fields and source timestamps.
-- `frames`: new camera images. Either tuple can be empty.
-- `race_state`: native GO, validity, gate progress, race time, and gate centers.
-
-The runner calls `vehicle.read()` once per tick. Controllers read `vehicle.state`
-and retain only their own control history, such as integrals. The target decodes
-observations and keeps their separate sample clocks. Return a command, or `None`
-while waiting for required startup input.
-`BodyRates` uses forward/right/down axes, rad/s, and collective thrust in [0, 1].
-Position and velocity commands use north/east/down axes, metres, and m/s.
-
-By default, `r1_beautiful` aims beyond the next gate. A supplied `reference(t)`
-returns desired position, velocity, and acceleration for PID to follow.
-The current goal is six valid R1 gates in under 10 native seconds, before MPC.
-
-[Setup and targets](target/aigp/README.md) ·
-[Write a controller](target/aigp/controllers/README.md) ·
-[Commands](target/aigp/docs/vehicle-api.md) ·
-[Experiments](target/aigp/experiments/README.md)
+On the 17.343 s planned course, exp010 recorded two clean finishes in ten powered starts. The fastest was **17.614 s**. [Frozen inputs and all ten results](../../experiments/exp010_vq2/README.md)
