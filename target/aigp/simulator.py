@@ -317,6 +317,7 @@ def main(argv=None):
             from target.aigp.experiments.flight import rollout
             print(f"Recording: {args.record}", flush=True)
             rollout(args.controller, args.record, target=args.target or "vq1.r1", hz=hz, timeout=1,
+                    controller_type=load_controller(args.controller),
                     startup_timeout=startup_timeout, camera=True, attach=args.attach, simulator_args=simulator_args,
                     timesync=args.timesync, wire_race=wire_race)
         elif args.controller:

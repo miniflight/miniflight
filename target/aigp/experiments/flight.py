@@ -60,7 +60,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
             race_reader=None, course_packets=(), position_config=None, integral_gain=0.0, finish_before=None, *,
             target="vq1.r1", hz=50.0, timeout=None, startup_timeout=120.0, simulator_args=None, timesync=False, record_camera=True,
             client_type=ProcessClient, wrap_controller=None, race_status_timeout=None, extra_sources=(), control_inputs=None,
-            imu_loss_timeout=None, wire_race=False):
+            imu_loss_timeout=None, wire_race=False, controller_type=None):
     trace = Path(trace)
     race_status_path = trace.with_suffix(".native.jsonl")
     if attach and race_reader is None and not wire_race:
@@ -68,7 +68,9 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
     camera = camera or record_frames
     simulator_args = (("-RenderOffScreen",) if offscreen else ()) if simulator_args is None else tuple(simulator_args)
     reference = None if reference is None else Path(reference)
-    make, default_signals, reference_duration = flight_controller(name, reference, position_config, integral_gain)
+    make, default_signals, reference_duration = controller_type, motor_signals if name == "r1_motors" else None, None
+    if make is None or reference is not None:
+        make, default_signals, reference_duration = flight_controller(name, reference, position_config, integral_gain)
     if wrap_controller is not None:
         make = wrap_controller(make)
     signals = default_signals if signals is None else signals
@@ -81,7 +83,7 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
                     reference=None if reference is None else dict(path=str(reference.resolve()), sha256=sha256(reference), duration_s=reference_duration),
                     revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     sources={path: sha256(ROOT / path) for path in sources if (ROOT / path).is_file()})
-    for source in (*controller_sources(load_controller(name)), *extra_sources):
+    for source in (*controller_sources(controller_type if controller_type is not None else load_controller(name)), *extra_sources):
         path = Path(source).resolve()
         key = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
         metadata["sources"][key] = sha256(path)
