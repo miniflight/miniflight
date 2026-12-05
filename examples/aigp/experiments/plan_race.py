@@ -64,7 +64,7 @@ def crossing_constraints(states, gates, centers, model):
     return plane_error, np.r_[(1-in_plane).ravel(), (1+in_plane).ravel(), crossing_speed]
 
 
-def plan(reference, model, *, callback=None, max_iterations=500):
+def plan(reference, model, *, callback=None, max_iterations=500, perception=None):
     """Minimize duration with SLSQP; gate positions and six phase durations remain free."""
     initial, seed_jerk = reference["states"][0], reference["acceleration_rates"]
     gates = reference["gates"]
@@ -91,7 +91,10 @@ def plan(reference, model, *, callback=None, max_iterations=500):
         return np.r_[clearance, dynamics, departure]
     gradient = np.r_[np.ones(phases), np.zeros(seed_jerk.size)]
     jerk_limit = model["jerk_limit_m_s3"]
-    result = minimize(lambda variables: variables[:phases].sum(), seed, method="SLSQP", jac=lambda _: gradient,
+    def objective(variables):
+        seconds = variables[:phases].sum()
+        return seconds if perception is None else seconds + perception(*motion(variables))
+    result = minimize(objective, seed, method="SLSQP", jac=(lambda _: gradient) if perception is None else None,
                       bounds=[(.5, 20)]*phases + [(-jerk_limit, jerk_limit)]*seed_jerk.size,
                       constraints=[dict(type="eq", fun=equality), dict(type="ineq", fun=inequality)], callback=callback,
                       options=dict(ftol=1e-6, eps=1e-6, maxiter=max_iterations))
