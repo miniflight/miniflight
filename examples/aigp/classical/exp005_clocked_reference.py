@@ -1,5 +1,8 @@
 """Classical tracking of a complete position and attitude trajectory."""
 
+from collections.abc import Mapping
+from contextlib import nullcontext
+
 import numpy as np
 from scipy.integrate import cumulative_trapezoid
 from scipy.interpolate import BPoly
@@ -8,6 +11,10 @@ from scipy.spatial.transform import Rotation, Slerp
 
 from miniflight.position import BodyRates, GRAVITY, collective_thrust, quadratic_resistance
 from target.aigp.controllers import BaseController
+
+
+def open_plan(source):
+    return nullcontext(source) if isinstance(source, Mapping) else np.load(source, allow_pickle=False)
 
 
 def command(config, acceleration, velocity, attitude, nominal, rate, calibration):
@@ -38,7 +45,7 @@ class Controller(BaseController[BodyRates]):
     """Follow one course using a caller-supplied clocked pose in local NED."""
 
     def __init__(self, trajectory, config, rate_fit, estimate):
-        with np.load(trajectory, allow_pickle=False) as data:
+        with open_plan(trajectory) as data:
             self.times = data["launch_time_s"]
             states = data["launch_states"]
             self.crossing_times = self.times[data["launch_gate_indexes"]]
