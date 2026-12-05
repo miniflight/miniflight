@@ -1,6 +1,7 @@
 """Camera observation costs for classical trajectory planning."""
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 
 def fov_visibility(rays, half_fov, near, sharpness=10.):
@@ -32,3 +33,11 @@ def landmark_information(corners, normals, width, half_fov, near, focal, pixel_n
     bearing = bearing_information(rays, (pixel_noise / focal)**2, near)
     radial = gate_range_information(rays[..., 2], width, normals[..., 2], focal, pixel_noise, near)
     return (weight[..., None, None] * (bearing + radial[..., None, None] * np.eye(3))).sum(axis=-3)
+
+
+def thrust_axis_pose(quaternions, rates, offset, offset_rate):
+    """Turn about planned thrust and transform the body-rate feedforward."""
+    turn = Rotation.from_euler("z", np.asarray(offset)[..., None])
+    rotated = turn.inv().apply(rates)
+    rotated[..., 2] += offset_rate
+    return (Rotation.from_quat(quaternions) * turn).as_quat(), rotated
