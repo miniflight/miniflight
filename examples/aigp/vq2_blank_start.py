@@ -8,7 +8,7 @@ import numpy as np
 from miniflight import Ned, vehicle
 from miniflight.attitude import stationary_rotation
 from target.aigp.controllers import BaseController
-from .experiments.camera_imu.vision import CAMERA_FROM_BODY, aperture_candidates
+from racing.vision import CAMERA_FROM_BODY, aperture_candidates
 
 
 class Controller(BaseController):

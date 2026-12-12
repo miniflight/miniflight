@@ -7,7 +7,7 @@ from pymavlink.dialects.v20 import common as mavlink
 from miniflight import MotorControls, vehicle
 from miniflight.mixer import mix
 from miniflight.rate import rate_control
-from miniflight.profiling import timed
+from target.profiling import timed
 from target.aigp import MOTOR_MIX
 from target.aigp.controllers import BaseController
 from target.aigp.controllers.r1_body_rates import Controller as PositionController

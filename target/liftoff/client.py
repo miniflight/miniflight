@@ -7,7 +7,7 @@ from struct import Struct
 from time import monotonic, sleep
 
 from miniflight import Attitude, BodyRates, Motion, Ned, State
-from miniflight.diagnostics import JsonLines
+from target.diagnostics import JsonLines
 from target import BaseTarget
 
 

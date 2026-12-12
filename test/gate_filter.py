@@ -1,8 +1,8 @@
 import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
-from miniflight.gate_filter import GateFilter,GateHistory
-from examples.aigp.experiments.camera_imu.vision import CAMERA_FROM_BODY,K
+from racing.gate_filter import GateFilter,GateHistory
+from racing.vision import CAMERA_FROM_BODY,K
 
 POINTS=.75*np.array([[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1]])
 
@@ -59,7 +59,7 @@ class JointGateTest(unittest.TestCase):
     def test_joint_partial_tracking_does_not_require_a_frozen_template_or_depth_inversion(self):
         import cv2
         from unittest.mock import patch
-        from miniflight.replay import Calls
+        from target.replay import Calls
         from miniflight.state import Frame
         from examples.aigp.experiments.camera_imu import gate_filter_live,sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=(18.,65.),body_resistance_per_m=(.047,)*3)
@@ -75,7 +75,7 @@ class JointGateTest(unittest.TestCase):
     def test_full_rim_factor_contains_measured_outer_corners_of_the_same_gate(self):
         import cv2
         from examples.aigp.experiments.camera_imu.gate_filter_live import full_rim_observation
-        from examples.aigp.experiments.camera_imu.vision import best_pose
+        from racing.vision import best_pose
         def pixels(points):
             camera=(np.array(points)+[12.,0.,-.4]) @ CAMERA_FROM_BODY.T;h=camera @ K.T
             return h[:,:2]/h[:,2,None]
@@ -169,7 +169,7 @@ class JointGateTest(unittest.TestCase):
         json.dumps(c.signal)
 
     def test_upright_seed_recovers_depth_without_using_planar_pitch(self):
-        from miniflight.gate_filter import upright_seed
+        from racing.gate_filter import upright_seed
         for yaw in [-.4,0.,.3]:
             R=Rotation.from_euler('xyz',[.07,-.13,.2]).as_matrix();camera=CAMERA_FROM_BODY @ R.T
             center=np.array([15.,1.,-.8]);gate=Rotation.from_euler('z',yaw).as_matrix()

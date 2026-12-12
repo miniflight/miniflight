@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 import cv2
 
-from miniflight.joint import solve_window
-from examples.aigp.experiments.camera_imu.vision import mapped_aperture
+from racing.joint import solve_window
+from racing.vision import mapped_aperture
 
 
 class GateReturnTest(unittest.TestCase):

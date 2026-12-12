@@ -3,7 +3,7 @@ import gzip,hashlib,json,sys
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation,Slerp
-from examples.aigp.experiments.camera_imu import vision
+from racing import vision
 from examples.aigp.experiments.camera_imu.geometry import gate_openings
 
 def stats(x):

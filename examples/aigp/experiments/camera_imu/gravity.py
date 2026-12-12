@@ -1,7 +1,7 @@
 """Local down direction from the image edges of upright gates."""
 import numpy as np
 from scipy.spatial.transform import Rotation
-from .vision import K_INV
+from racing.vision import K_INV
 
 
 def vertical_planes(corners,camera):

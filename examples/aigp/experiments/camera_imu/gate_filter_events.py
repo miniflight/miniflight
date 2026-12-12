@@ -3,8 +3,8 @@ import argparse,gzip,hashlib,json
 from pathlib import Path
 import numpy as np
 from miniflight.attitude import stationary_rotation
-from miniflight.gate_filter import GateFilter,GateHistory
-from . import vision
+from racing.gate_filter import GateFilter,GateHistory
+from racing import vision
 
 POINTS=.75*np.array([[0,-1,-1],[0,1,-1],[0,1,1],[0,-1,1]])
 FIELDS=dict(init={'seed','config'},imu={'time','acceleration','gyro'},command={'time','motors'},pixels={'time','gate','image_id','pixels','template'})
@@ -60,7 +60,7 @@ def replay(source,output,gyro_attitude=None,image_time_sigma=None,upright_attitu
                 if localization is not None:c.update(localization=localization,attitude_corrections=True if localization else c['attitude_corrections'])
                 if not CONFIG_FIELDS<=set(c)<=CONFIG_FIELDS|{'broad_rim','partial_gate_births','image_time_sigma_s','upright_attitude','map_prior','bootstrap_views','bootstrap_commands','localization'}:raise ValueError('Unexpected estimator calibration fields')
                 if 'bootstrap_views' in c:
-                    from miniflight.relocalization import bootstrap
+                    from racing.relocalization import bootstrap
                     history,_=bootstrap(c,seed,c['bootstrap_views']);f=history.filter
                 else:
                     rotation=stationary_rotation(forces.mean(axis=0)).as_rotation_matrix()

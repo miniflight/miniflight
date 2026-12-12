@@ -13,7 +13,7 @@ from scipy.spatial.transform import Rotation, Slerp
 
 from miniflight.state import Frame
 from target.aigp.client import _Camera
-from . import vision
+from racing import vision
 
 
 GREEN, AMBER, BLUE = (90, 245, 110), (30, 195, 255), (255, 190, 70)

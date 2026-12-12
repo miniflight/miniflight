@@ -7,8 +7,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from common.math import Quaternion
 from miniflight.attitude import stationary_rotation
-from miniflight.gate_filter import GateFilter,GateHistory
-from . import vision
+from racing.gate_filter import GateFilter,GateHistory
+from racing import vision
 
 FIELDS={'imu_time','imu_received_at','acceleration','gyro','frame_id','frame_header_time_ns','frame_time_estimated_ns',
         'frame_received_at','frame_shape_hw','motor_sent_host_time','motor_outputs'}
@@ -24,7 +24,7 @@ def run(source,root,model,tracks=None,force=True):
     with gzip.open(image_path,'rt') as stream:observations=list(map(json.loads,stream))
     profile=json.loads(model.read_text());config=profile['position_config']
     protocol=dict(source=str(source),inputs={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [data_path,image_path,model]},
-        source_code={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),Path('miniflight/gate_filter.py')]},
+        source_code={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),Path('racing/gate_filter.py')]},
         method='Joint p/v/attitude/gyro-bias/force-bias, fixed nominal-size consider parameter, rim dimensions and upright gate xyz/yaw EKF;1s rewind and full event replay. Optional body specific-force observations at20Hz, without acceleration preintegration.',
         association=('Recorded public mission context on raw candidates; this includes candidates the pilot rejected.' if tracks is None else
             'Frozen accepted pixel tracks and own mission IDs. Previous estimated p/v/R are excluded. Availability is conservative send-return time; NIS may reject tracks.'),

@@ -2,7 +2,7 @@
 
 import math
 from enum import Enum, auto
-from miniflight.diagnostics import chart_data
+from target.diagnostics import chart_data
 from target.aigp.experiments.recording import ReplayClient
 
 

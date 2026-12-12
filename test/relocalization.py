@@ -2,9 +2,9 @@ import gzip,json,tempfile,unittest
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
-from miniflight.gate_filter import GateFilter
-from miniflight.relocalization import locate,bootstrap,POINTS
-from examples.aigp.experiments.camera_imu.vision import K,CAMERA_FROM_BODY as C
+from racing.gate_filter import GateFilter
+from racing.relocalization import locate,bootstrap,POINTS
+from racing.vision import K,CAMERA_FROM_BODY as C
 from examples.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
 
 
@@ -67,7 +67,7 @@ class RelocalizationTest(unittest.TestCase):
 
     def test_setup_does_not_publish_a_pose_before_imu_initialization(self):
         from unittest.mock import patch
-        from miniflight.replay import Calls
+        from target.replay import Calls
         from examples.aigp.experiments.camera_imu import sensors
         from examples.aigp.experiments.camera_imu.unknown_start import Controller
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
@@ -79,7 +79,7 @@ class RelocalizationTest(unittest.TestCase):
     def test_cold_view_control_uses_pixels_without_a_map_pose(self):
         from types import SimpleNamespace
         from unittest.mock import patch
-        from miniflight.replay import Calls
+        from target.replay import Calls
         from miniflight.state import ImuIncrement
         from examples.aigp.experiments.camera_imu import sensors,unknown_start
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)

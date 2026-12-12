@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
-from .vision import projection_jacobians
+from .geometry import projection_jacobians
 
 
 def fit_gate_motion(request):

@@ -11,12 +11,12 @@ from common.math import Quaternion
 from miniflight import vehicle
 from miniflight.attitude import gyro_step, stationary_rotation
 from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance
-from miniflight.profiling import timed
+from target.profiling import timed
 from target.aigp.controllers import BaseController
 from target.aigp.controllers.r1_motors import Controller as Motors
 
 
-from . import vision
+from racing import vision
 from .motion import GateMotion,transverse_velocity
 from .gravity import GateGravity
 from .partial import RimTemplate,outer_top,relative_from_top,predicted_aperture,same_red_component

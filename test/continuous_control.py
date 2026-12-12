@@ -1,9 +1,10 @@
 import unittest
 from unittest.mock import patch
 import numpy as np
-from miniflight.replay import Calls
-from miniflight.gate_filter import GateFilter,GateHistory
-from examples.aigp.experiments.camera_imu import sensors,vision,continuous_control
+from target.replay import Calls
+from racing.gate_filter import GateFilter,GateHistory
+from examples.aigp.experiments.camera_imu import sensors,continuous_control
+from racing import vision
 
 
 class ContinuousControlTest(unittest.TestCase):

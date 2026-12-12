@@ -10,7 +10,7 @@ import numpy as np
 
 from common.math import Quaternion
 from miniflight import Frame, vehicle
-from miniflight.vision import rotation_between_bearings
+from racing.geometry import rotation_between_bearings
 from target.aigp.experiments.recording import ReplayClient
 
 

@@ -4,12 +4,12 @@ import numpy as np
 from pymavlink.dialects.v20 import common
 
 from miniflight.state import Frame
-from miniflight.replay import Calls
+from target.replay import Calls
 from examples.aigp.experiments.camera_imu.course import WireClient, GateController, alignment_step, command_specific_force, vertical_bearing
 from examples.aigp.experiments.camera_imu.controller import acquisition_waypoint
 from examples.aigp.experiments.camera_imu import sensors
 from examples.aigp.experiments.camera_imu.motion import GateMotion,transverse_velocity
-from examples.aigp.experiments.camera_imu import vision
+from racing import vision
 from examples.aigp.experiments.camera_imu.gravity import vertical_planes,fit_down,GateGravity
 from examples.aigp.experiments.camera_imu.score import scored_gate_passes, armed_contacts
 import cv2

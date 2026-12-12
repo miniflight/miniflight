@@ -1,4 +1,4 @@
-This builds the optional OpenVINS backend for `miniflight.openvins.OpenVINS`.
+This builds the optional OpenVINS backend for `target.openvins.OpenVINS`.
 It accepts paired IMU samples and camera frames. Estimates use a local z-down
 frame whose origin and heading can be registered once to an external frame.
 

@@ -4,7 +4,7 @@ import time
 import cv2
 import numpy as np
 from scipy.optimize import least_squares
-from miniflight.vision import projection_jacobians
+from racing.geometry import projection_jacobians
 
 
 def solve_window(request, check_jacobian=False):

@@ -157,7 +157,7 @@ The adjacent JSON retains hashes and receipt gaps. This is a geometry diagnostic
 not a detector or a pixel-error score.
 
 The repeat runner records and replays each reset and attached flight, including
-failed attempts. `miniflight.replay.Calls` checks external call order, arguments,
+failed attempts. `target.replay.Calls` checks external call order, arguments,
 results and errors, and supplies the recorded clock. AIGP packet codecs and race
 observations stay in `target/aigp/experiments/process_replay.py`.
 

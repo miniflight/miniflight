@@ -105,7 +105,8 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch
         from common.math import Quaternion
         from miniflight.state import Frame
-        from examples.aigp.experiments.camera_imu import sensors,controller,vision
+        from examples.aigp.experiments.camera_imu import sensors,controller
+        from racing import vision
         camera=vision.CAMERA_FROM_BODY.T;near=np.array([15.,0.,3.]);far=np.array([40.,0.,2.])
         top_world=near+np.array([[0.,-1.5,-1.6],[0.,1.5,-1.6]])
         projected=top_world @ camera @ vision.K.T;top=projected[:,:2]/projected[:,2,None]
@@ -152,7 +153,8 @@ class PublicCalibrationTest(unittest.TestCase):
         from types import SimpleNamespace
         from common.math import Quaternion
         from miniflight.state import Frame
-        from examples.aigp.experiments.camera_imu import sensors,vision
+        from examples.aigp.experiments.camera_imu import sensors
+        from racing import vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.setup_started=1.
@@ -175,7 +177,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_rim_dimensions_come_from_a_complete_pixel_view(self):
         from scipy.spatial.transform import Rotation
-        from examples.aigp.experiments.camera_imu import vision
+        from racing import vision
         from examples.aigp.experiments.camera_imu.partial import measure_rim
         camera=Rotation.from_euler('xyz',[.1,-.1,.05]).as_matrix() @ vision.CAMERA_FROM_BODY.T
         opening=np.array([[10.,-.75,-.75],[10.,.75,-.75],[10.,.75,.75],[10.,-.75,.75]])
@@ -188,7 +190,7 @@ class PublicCalibrationTest(unittest.TestCase):
 
     def test_two_top_corners_recover_metric_position_with_gravity(self):
         from scipy.spatial.transform import Rotation
-        from examples.aigp.experiments.camera_imu import vision
+        from racing import vision
         from examples.aigp.experiments.camera_imu.partial import relative_from_top,predicted_aperture
         width,offset=3.,1.6
         for center in [np.array([10.,2.,3.]),np.array([8.,-1.,-2.])]:
@@ -224,7 +226,8 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch
         from types import SimpleNamespace
         from common.math import Quaternion
-        from examples.aigp.experiments.camera_imu import sensors,vision
+        from examples.aigp.experiments.camera_imu import sensors
+        from racing import vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
         with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.locked=1;c.setup_started=0.;c.setup_steady=.5

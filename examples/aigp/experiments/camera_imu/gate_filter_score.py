@@ -25,7 +25,7 @@ def score(source,root,render=True):
     nvel=np.array([np.interp(t,nt,native['native_velocity_'+a]) for a in 'ned']).T
     nrot=Slerp(nt,Rotation.from_euler('xyz',np.column_stack([native['native_attitude_'+a+'_deg'] for a in ['roll','pitch','yaw']]),degrees=True))(t).as_matrix()
     # Recover the baseline scorer's fixed initial heading gauge. Do not fit away this filter's yaw error.
-    from .vision import CAMERA_FROM_BODY
+    from racing.vision import CAMERA_FROM_BODY
     first=next(r for r in baseline if 'camera_orientation' in r and abs(r['imu_time']-nt[0])<1e-9)
     scored_body=Rotation.from_euler('xyz',[native['estimated_attitude_'+a+'_deg'][0] for a in ['roll','pitch','yaw']],degrees=True).as_matrix()
     local_body=np.array(first['camera_orientation']) @ CAMERA_FROM_BODY
@@ -84,7 +84,7 @@ def render_live(root,n,rows,post,true_depth,depth,depth_sigma,braking):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    from .vision import CAMERA_FROM_BODY
+    from racing.vision import CAMERA_FROM_BODY
     t=n['time']-n['time'][0]
     estR=Rotation.from_euler('xyz',[n['estimated_attitude_'+a+'_deg'][0] for a in ['roll','pitch','yaw']],degrees=True).as_matrix()
     direction=estR @ (np.array(rows[0]['camera_orientation']) @ CAMERA_FROM_BODY).T @ [1.,0.,0.]
@@ -112,7 +112,7 @@ def render_live(root,n,rows,post,true_depth,depth,depth_sigma,braking):
 
 def score_live(root):
     from .geometry import gate_openings
-    from .vision import CAMERA_FROM_BODY
+    from racing.vision import CAMERA_FROM_BODY
     if not (root/'state-errors.csv').exists():
         result=dict(scoring_status='No approach reference; retain startup failure',brake_resumed=False)
         (root/'joint-score.json').write_text(json.dumps(result)+'\n');return result

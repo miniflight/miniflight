@@ -10,7 +10,7 @@ from miniflight import vehicle
 from miniflight.loop import run
 from miniflight.state import Frame, ImuClock, ImuIncrement
 from miniflight.position import quadratic_resistance
-from miniflight.profiling import timed,timing_data
+from target.profiling import timed,timing_data
 from target.aigp.client import HeartbeatCadence
 from target.aigp.experiments.recording import ProcessClient, RaceReader, RecordedController
 from target.aigp.simulator import AIGPSimulator, ArmPhase

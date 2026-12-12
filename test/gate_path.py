@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from miniflight.gate_path import GateCurve,SpeedReference,unit,crossing_direction
+from racing.gate_path import GateCurve,SpeedReference,unit,crossing_direction
 
 
 class GatePathTest(unittest.TestCase):

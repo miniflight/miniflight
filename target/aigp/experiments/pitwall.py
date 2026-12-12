@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import time
 
-from miniflight.diagnostics import JsonLines, chart_data, write_snapshot
+from target.diagnostics import JsonLines, chart_data, write_snapshot
 from target.aigp.experiments.diagnostics import Observe, snapshot
 
 
@@ -18,7 +18,7 @@ class WatchPhase(Enum):
 
 def watch(source, output, current=False, once=False):
     output.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(Path(__file__).parents[3] / "miniflight/pitwall.html", output / "index.html")
+    shutil.copyfile(Path(__file__).with_suffix(".html"), output / "index.html")
     reader, trace, ledger, history = None, None, None, []
     phase = WatchPhase.WAITING_FOR_SOURCE
     reference = None

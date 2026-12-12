@@ -15,7 +15,7 @@ import numpy as np
 from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import Frame, vehicle
-from miniflight.profiling import timing_data
+from target.profiling import timing_data
 from target.aigp.client import ConnectionPhase, Packet, SimulatorClient
 from target.aigp.controllers import BaseController, CommandT, update_controller
 from target.aigp.native import TARGETS, NativeRaceState, launch

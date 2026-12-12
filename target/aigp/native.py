@@ -17,7 +17,7 @@ import tempfile
 import time
 
 from miniflight import Ned
-from miniflight.diagnostics import JsonLines, ReaderPhase
+from target.diagnostics import JsonLines, ReaderPhase
 from target.native import stop_process as _stop_process
 
 
@@ -172,6 +172,9 @@ def prepare(version, base=BASE):
         raise FileExistsError(f"Incomplete {sim}; move it aside before preparing again")
     if phase is InstallPhase.ABSENT:
         archive = base / "archives" / filename
+        if not archive.is_file() or (archive.stat().st_size < 1024 and archive.read_bytes().startswith(b"version https://git-lfs")):
+            raise FileNotFoundError(f"Missing simulator archive. Run git lfs pull --include=target/aigp/archives/{filename}")
+        print(f"{version}: verifying and extracting {filename} on first launch", flush=True)
         if sha256(archive) != expected:
             raise ValueError(f"Checksum mismatch: {filename}")
         runtime.mkdir(exist_ok=True)

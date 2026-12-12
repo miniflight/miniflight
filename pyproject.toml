@@ -27,5 +27,8 @@ examples = [
     "gymnasium",
 ]
 [tool.setuptools.packages.find]
-include = ["miniflight*", "common*", "target*"]
+include = ["miniflight*", "common*", "target*", "racing*"]
 namespaces = false
+
+[tool.setuptools.package-data]
+"target.aigp.experiments" = ["pitwall.html"]

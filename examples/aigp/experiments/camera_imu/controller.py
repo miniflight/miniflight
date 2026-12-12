@@ -3,7 +3,7 @@
 
 import numpy as np
 import cv2
-from miniflight.profiling import timed
+from target.profiling import timed
 
 
 from . import sensors as single

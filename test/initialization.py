@@ -3,7 +3,7 @@ import unittest
 import cv2
 import numpy as np
 
-from miniflight.initialization import fit_gate_motion
+from racing.initialization import fit_gate_motion
 
 
 class GateInitializationTest(unittest.TestCase):
