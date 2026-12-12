@@ -54,20 +54,29 @@ def trajectory_acceleration(position, velocity, reference, integral, dt, *, kp, 
     return acceleration, integral
 
 
-def position_control(config: PositionConfig, position: Vector3, velocity: Vector3,
-                     attitude: Vector3, target_position: Vector3, target_yaw: float) -> BodyRates:
-    """Position PD followed by attitude feedback; SI units and FRD/NED axes."""
+def velocity_target(config: PositionConfig, position: Vector3, target_position: Vector3) -> Vector3:
     if not all(math.isfinite(value) and value > 0
                for value in (config.position_gain, config.velocity_gain, config.max_speed)):
         raise ValueError("position gains and speed limit must be finite and positive")
-    vectors = (position, velocity, target_position)
+    vectors = (position, target_position)
     if any(len(vector) != 3 for vector in vectors) or not all(math.isfinite(v) for vector in vectors for v in vector):
         raise ValueError("position control requires finite three-component vectors")
-    desired_velocity = _limit(tuple(config.position_gain * (target - actual)
-                                    for target, actual in zip(target_position, position)), config.max_speed)
-    acceleration = tuple(config.velocity_gain * (desired - actual)
-                         for desired, actual in zip(desired_velocity, velocity))
+    return _limit(tuple(config.position_gain * (target - actual)
+                        for target, actual in zip(target_position, position)), config.max_speed)
+
+
+def track_velocity(config: PositionConfig, velocity: Vector3, attitude: Vector3,
+                   target_velocity: Vector3, target_yaw: float, feedforward: Vector3 = (0., 0., 0.)) -> BodyRates:
+    acceleration = tuple(a + config.velocity_gain * (desired - actual)
+                         for desired, actual, a in zip(target_velocity, velocity, feedforward, strict=True))
     return acceleration_control(config, acceleration, attitude, target_yaw)
+
+
+def position_control(config: PositionConfig, position: Vector3, velocity: Vector3,
+                     attitude: Vector3, target_position: Vector3, target_yaw: float) -> BodyRates:
+    """Position PD followed by attitude feedback; SI units and FRD/NED axes."""
+    desired = velocity_target(config, position, target_position)
+    return track_velocity(config, velocity, attitude, desired, target_yaw)
 
 
 def acceleration_control(config: PositionConfig, acceleration: Vector3,

@@ -26,7 +26,7 @@ executable in place of `python3.11`.
 
 ```sh
 git lfs install
-git clone https://github.com/miniflight/miniflight.git
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/miniflight/miniflight.git
 cd miniflight
 git lfs pull
 python3.11 -m venv .venv
@@ -35,6 +35,10 @@ python -m pip install -e ".[aigp]"
 python -m target.aigp.simulator vq1.r1 --controller r1_body_rates
 ```
 
+Each simulator archive downloads about 1.6 GB and expands to about 5 GB on
+first use. To try only VQ2, replace `git lfs pull` above with
+`git lfs pull --include=target/aigp/archives/vq2.tar.xz` and run the VQ2 example below.
+
 ## examples
 
 Run from the repo root with the virtual environment active.
@@ -42,9 +46,13 @@ Run from the repo root with the virtual environment active.
 ```sh
 python -m target.aigp.simulator vq1.r1 --controller r1_gates
 python -m target.aigp.simulator vq1.r1 --controller r1_body_rates
-python -m target.aigp.simulator vq2.r1 --controller zero
-python -m target.aigp.simulator vq2.r2 --controller zero
+python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 ```
+
+The VQ2 pilot takes off from the stationary grid and attempts one gate with
+camera and IMU feedback. It has no saved course. `--sim lean` is the default
+for local launches and needs no account. Add `--headless` to run offscreen.
+Use `--controller zero` only to check connectivity, since it sends zero thrust.
 
 Targets select the build and track and launch straight into the arena.
 For the current stock VQ2 MonoRace pilot and setup from a clone, see

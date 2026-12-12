@@ -1,6 +1,29 @@
 # miniflight
 
 Python control routines and vehicle adapters for AI-GP and [Liftoff](target/liftoff/README.md).
+
+## First flight
+
+Follow the [AI-GP setup](target/aigp/README.md#setup), then run one demo at a time from the repo root.
+Lean mode opens the local simulator directly without a sign-in.
+
+```sh
+python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_body_rates
+python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
+```
+
+VQ1 follows six published gates. The experimental VQ2 demo starts with an empty
+map, estimates the first opening from the camera and IMU, and aims to cross it.
+Check the simulator's gate count to confirm a crossing.
+
+## Flight programs
+
+`miniflight/` defines timestamped observations, commands, feedback and the loop.
+`target/` owns external connections, lifecycle, recording and replay.
+`racing/` owns perception, map estimation and path planning. The [pilot](racing/pilot.py)
+implements `update(state)`. Its [AI-GP adapter](target/aigp/controllers/vq2.py)
+keeps simulator pose, track data and race scores out of the program.
+
 The AI-GP [camera + IMU pilot](examples/aigp/experiments/camera_imu/README.md)
 uses public sensors and our motor commands; native state is scoring-only.
 [The controller model](controller.md) defines the physics, persistent state,
@@ -41,13 +64,10 @@ python3.11 -m target.aigp.simulator vq1.r1 --controller examples.aigp.velocity_n
 Add `--record /tmp/velocity.jsonl` to retain the native process, packets, commands,
 and result. Replay it with `python3.11 -m target.aigp.experiments.process_replay /tmp/velocity.jsonl`.
 
-Install the [runtime](target/aigp/README.md#setup), then run from the repository root:
+Run the privileged PID baseline with the same setup.
 
 ```sh
-git lfs install
-git lfs pull
-python3.11 -m pip install -e ".[aigp]"
-python3.11 -m target.aigp.simulator vq1.r1 --controller r1_beautiful
+python -m target.aigp.simulator vq1.r1 --controller r1_beautiful
 ```
 
 The runner waits for GO, arms, calls the controller at 50 Hz, and sends its

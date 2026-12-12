@@ -4,7 +4,7 @@ import math
 from enum import Enum, auto
 
 from miniflight import BodyRates, vehicle
-from miniflight.position import PositionConfig, position_control
+from miniflight.position import PositionConfig, track_velocity, velocity_target
 from target.aigp.controllers import BaseController
 from target.aigp.controllers.r1_gates import Controller as GatePlanner
 
@@ -21,8 +21,9 @@ class HeadingPhase(Enum):
 class Controller(BaseController[BodyRates]):
     targets = ("vq1.r1",)
 
-    def __init__(self, config: PositionConfig = CONFIG):
+    def __init__(self, config: PositionConfig = CONFIG, *, track=track_velocity):
         self.config = config
+        self.track = track
         self.course = GatePlanner()
         self.target_yaw = None
         self.heading_phase = HeadingPhase.ACQUIRING
@@ -42,7 +43,5 @@ class Controller(BaseController[BodyRates]):
             self.target_yaw = angles[2]
             self.heading_phase = HeadingPhase.HOLDING
 
-        return position_control(
-            self.config, motion.position, motion.velocity,
-            angles, (target.north, target.east, target.down), self.target_yaw,
-        )
+        velocity = velocity_target(self.config, motion.position, (target.north, target.east, target.down))
+        return self.track(self.config, motion.velocity, angles, velocity, self.target_yaw)

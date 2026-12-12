@@ -3,7 +3,7 @@ import importlib
 from pathlib import Path
 from typing import Generic, TypeVar, TYPE_CHECKING
 
-from miniflight import Command, Frame, Ned
+from miniflight import Command, Frame, Ned, State, vehicle
 
 if TYPE_CHECKING:
     from target.aigp.client import Packet
@@ -40,6 +40,24 @@ class BaseController(Generic[CommandT]):
         None means it is unavailable. Published Gate fields remain unchanged.
         """
         raise NotImplementedError
+
+
+class ProgramController(BaseController[CommandT]):
+    """Adapt a portable update(state) program to the AI-GP race lifecycle."""
+
+    def __init__(self, program):
+        self.program = program
+
+    def observations(self, state: State) -> State:
+        return state
+
+    def update(self, telemetry, frames, race_state) -> CommandT | None:
+        if race_state is None or not race_state.started or race_state.completed:
+            return None
+        state = vehicle.state
+        if state is None or state.rate_feedback is None:
+            return None
+        return self.program.update(self.observations(state))
 
 
 def get_available_controllers():
