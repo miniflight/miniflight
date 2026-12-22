@@ -9,9 +9,9 @@ from scipy.spatial.transform import Rotation
 from miniflight import BodyRates, State
 from miniflight.attitude import stationary_rotation
 from miniflight.position import quadratic_resistance, track_velocity
-from racing.gate_filter import GateFilter, GateHistory
-from racing.gate_path import GateCurve, SpeedReference, unit
-from racing.vision import CAMERA_FROM_BODY, K, aperture_candidates, best_pose, refine
+from .gate_filter import GateFilter, GateHistory
+from .gate_path import GateCurve, SpeedReference, unit
+from .vision import CAMERA_FROM_BODY, K, aperture_candidates, best_pose, refine
 
 
 OPENING = .75 * np.array([[0, -1, -1], [0, 1, -1], [0, 1, 1], [0, -1, 1]])

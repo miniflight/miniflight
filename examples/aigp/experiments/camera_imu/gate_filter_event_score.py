@@ -3,7 +3,7 @@ import argparse,gzip,hashlib,json
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation,Slerp
-from racing.vision import CAMERA_FROM_BODY
+from examples.aigp.racing.vision import CAMERA_FROM_BODY
 from .geometry import gate_openings
 from .gate_filter_score import statistics
 

@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from racing.odometry import ImuIntegral
-from racing.joint import solve_window
+from examples.aigp.racing.odometry import ImuIntegral
+from examples.aigp.racing.joint import solve_window
 from miniflight.state import ImuSample, reject_acceleration_spike
 
 

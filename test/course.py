@@ -9,7 +9,7 @@ from examples.aigp.experiments.camera_imu.course import WireClient, GateControll
 from examples.aigp.experiments.camera_imu.controller import acquisition_waypoint
 from examples.aigp.experiments.camera_imu import sensors
 from examples.aigp.experiments.camera_imu.motion import GateMotion,transverse_velocity
-from racing import vision
+from examples.aigp.racing import vision
 from examples.aigp.experiments.camera_imu.gravity import vertical_planes,fit_down,GateGravity
 from examples.aigp.experiments.camera_imu.score import scored_gate_passes, armed_contacts
 import cv2

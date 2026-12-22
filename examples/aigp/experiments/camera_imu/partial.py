@@ -1,8 +1,8 @@
 """Two visible frame corners constrain an upright gate's relative position."""
 import numpy as np
 import cv2
-from racing.vision import K_INV
-from racing.gate_pose import fit_outline
+from examples.aigp.racing.vision import K_INV
+from examples.aigp.racing.gate_pose import fit_outline
 
 
 def fit_top_edges(contour):
@@ -147,6 +147,6 @@ def predicted_aperture(top,camera,width,center_to_top):
     center=points.mean(axis=0)+[0.,0.,center_to_top];right=(points[1]-points[0])/width
     xyz=(center+.75*np.array([-right-[0,0,1],right-[0,0,1],right+[0,0,1],-right+[0,0,1]])) @ camera
     if np.min(xyz[:,2])<=.05:return None
-    from racing.vision import K
+    from examples.aigp.racing.vision import K
     pixels=xyz @ K.T
     return pixels[:,:2]/pixels[:,2,None],(None,xyz,center @ camera)

@@ -11,8 +11,8 @@ import numpy as np
 
 from miniflight import BodyRates, Frame, State
 from miniflight.state import ImuSample
-from racing.pilot import OPENING, Pilot, crossing_speed
-from racing.vision import CAMERA_FROM_BODY, K
+from examples.aigp.racing.pilot import OPENING, Pilot, crossing_speed
+from examples.aigp.racing.vision import CAMERA_FROM_BODY, K
 from target.aigp.controllers import BaseController, ProgramController
 from target.aigp.controllers.vq2 import CONFIG, Controller
 from target.aigp.experiments.recording import RecordedController, command_data, recording, replay
@@ -119,7 +119,7 @@ class PilotTest(unittest.TestCase):
 
     def test_prior_needs_current_pixels_and_resets_motion(self):
         pilot = Pilot(CONFIG)
-        with patch("racing.pilot.aperture_candidates", return_value=aperture()):
+        with patch("examples.aigp.racing.pilot.aperture_candidates", return_value=aperture()):
             first = stationary(0)
             self.assertIsNone(pilot.update(first))
             for i in range(1, 4):
@@ -136,12 +136,12 @@ class PilotTest(unittest.TestCase):
         prior = pilot.map_state()
         self.assertEqual(len(prior["gates"]), 1)
         restored = Pilot(CONFIG, prior=prior)
-        with patch("racing.pilot.aperture_candidates", return_value=[]):
+        with patch("examples.aigp.racing.pilot.aperture_candidates", return_value=[]):
             self.assertIsNone(restored.update(stationary(0)))
             self.assertIsNone(restored.update(stationary(1)))
         np.testing.assert_array_equal(restored.history.filter.v, np.zeros(3))
         self.assertEqual(restored.map_state(), prior)
-        with patch("racing.pilot.aperture_candidates", return_value=aperture()):
+        with patch("examples.aigp.racing.pilot.aperture_candidates", return_value=aperture()):
             self.assertIsInstance(restored.update(stationary(2)), BodyRates)
 
     def test_adapter_strips_simulator_truth(self):

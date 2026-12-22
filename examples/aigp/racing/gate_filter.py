@@ -198,7 +198,7 @@ class GateFilter:
         gravity=None;split=None
         V=np.eye(np.asarray(pixels).size)*sigma_px**2 if noise is None else np.asarray(noise)
         if self.upright_attitude and not rim:
-            from racing.upright import split_upright
+            from .upright import split_upright
             split=split_upright(pixels,self.R,self.C,self.K,V,self.angular_velocity,self.image_time_offset)
             H=np.zeros((len(split['residual']),len(self.P)));H[:,6:9]=split['attitude']
             if self.image_time_index is not None:H[:,self.image_time_index]=split['time']

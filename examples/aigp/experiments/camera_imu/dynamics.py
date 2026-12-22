@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import lsq_linear
 from scipy.integrate import trapezoid
 from scipy.spatial.transform import Rotation,Slerp
-from racing import vision
+from examples.aigp.racing import vision
 
 FIELDS={'time','camera_orientation','motors','image_time','image_gate','corners'}
 

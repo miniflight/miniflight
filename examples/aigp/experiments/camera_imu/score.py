@@ -14,7 +14,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from .controller import ALLOWED
 from .geometry import gate_openings
 from .accuracy import score_estimates, statistics
-from racing.vision import CAMERA_FROM_BODY
+from examples.aigp.racing.vision import CAMERA_FROM_BODY
 
 
 def scored_gate_passes(gates,completed_finish=False):

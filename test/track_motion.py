@@ -3,7 +3,7 @@ import unittest
 import cv2
 import numpy as np
 
-from racing.geometry import landmark_covariance, map_pose, translation_direction, triangulate_views
+from examples.aigp.racing.geometry import landmark_covariance, map_pose, translation_direction, triangulate_views
 
 
 class TranslationTest(unittest.TestCase):

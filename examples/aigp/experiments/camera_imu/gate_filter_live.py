@@ -4,10 +4,10 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from common.math import Quaternion
 from miniflight.control import BodyRates
-from racing.gate_filter import GateFilter,GateHistory
+from examples.aigp.racing.gate_filter import GateFilter,GateHistory
 from target.profiling import timed
 from . import course,sensors
-from racing import vision
+from examples.aigp.racing import vision
 from .gate_filter_events import state as estimator_state
 from .partial import outer_top,rim_from_opening,same_red_component
 

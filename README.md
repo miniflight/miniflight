@@ -81,7 +81,7 @@ python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 - `r1_body_rates` delegates rate stabilization and mixing to VQ1.
 - `r1_beautiful` integrates gyro readings after taking its initial heading from VQ1.
 - The [velocity program](examples/velocity_ned.py) climbs one metre, flies north for two seconds and brakes.
-- The experimental [VQ2 pilot](racing/pilot.py) starts with an empty map and uses camera and IMU feedback. The demo fails if the simulator does not credit the first gate.
+- The experimental [VQ2 pilot](examples/aigp/racing/pilot.py) starts with an empty map and uses camera and IMU feedback. The demo fails if the simulator does not credit the first gate.
 
 [Write a controller](target/aigp/controllers/README.md) ·
 [Commands](target/aigp/docs/vehicle-api.md) ·

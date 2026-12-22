@@ -14,6 +14,7 @@ import time
 
 from pymavlink.dialects.v20 import common as mavlink
 
+from examples.aigp import racing
 from target.replay import Calls
 from target.aigp import native
 from target.aigp.client import HeartbeatCadence
@@ -169,7 +170,7 @@ def public_course(root,shift,fixture=None,scoring_frame=None):
     if SETTINGS.get('position_config') is None:raise ValueError('Public course requires a publicly identified dynamics model')
     root.mkdir(parents=True)
     SETTINGS['shift_right_m']=shift
-    sources=tuple(sorted(HERE.glob('*.py')))+tuple(HERE.parents[3]/'racing'/name for name in ['gate_filter.py','relocalization.py','vision.py','gate_pose.py'])
+    sources=tuple(sorted(HERE.glob('*.py')))+tuple(Path(racing.__file__).parent/name for name in ['gate_filter.py','relocalization.py','vision.py','gate_pose.py'])
     metadata=dict(process='public_camera_imu_course',revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
         settings=SETTINGS,shift_right_m=shift,position_used_for='offline scoring',native_taps_loaded=False,
         sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources})
@@ -220,7 +221,7 @@ def run_course(root, shift, gates=6, speed=2., dynamics_model=None,partial_gate=
     position_config=json.loads(calibration)['position_config']
     prior=None
     if map_prior is not None:
-        from racing import vision
+        from examples.aigp.racing import vision
         data=json.loads(map_prior.read_text())
         if (not joint_estimator or data['frame']!='Initial stationary camera/IMU local frame' or data['source']!='Public pixels, IMU and own commands only'
                 or data['dynamics_model_sha256']!=hashlib.sha256(calibration).hexdigest()

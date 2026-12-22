@@ -5,8 +5,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation,Slerp
 from scipy.integrate import cumulative_trapezoid
 from scipy.optimize import lsq_linear
-from racing.gate_filter import upright_seed
-from racing.vision import CAMERA_FROM_BODY as C,K
+from examples.aigp.racing.gate_filter import upright_seed
+from examples.aigp.racing.vision import CAMERA_FROM_BODY as C,K
 PUBLIC={'imu_time','imu_received_at','acceleration','gyro','frame_id','frame_header_time_ns','frame_time_estimated_ns',
  'frame_received_at','frame_shape_hw','motor_sent_host_time','motor_outputs'}
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()

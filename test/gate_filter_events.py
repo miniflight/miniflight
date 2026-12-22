@@ -5,7 +5,7 @@ import numpy as np
 from miniflight.position import PositionConfig
 from miniflight.state import ImuIncrement
 from examples.aigp.experiments.camera_imu import gate_filter_live,sensors
-from racing import vision
+from examples.aigp.racing import vision
 from examples.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
 
 
@@ -30,7 +30,7 @@ class EstimatorEventTest(unittest.TestCase):
             self.assertGreater(result['inputs'],4)
 
     def test_persistent_map_is_an_explicit_replay_input(self):
-        from racing.gate_filter import GateFilter
+        from examples.aigp.racing.gate_filter import GateFilter
         f=GateFilter(np.eye(3),np.zeros(3),[9.81/.27,0.],[.047]*3,vision.CAMERA_FROM_BODY,vision.K)
         f.add_gate(1,vision.CAMERA_FROM_BODY @ [10.,0.,0.],vision.CAMERA_FROM_BODY @ [0.,1.,0.])
         with tempfile.TemporaryDirectory() as directory:

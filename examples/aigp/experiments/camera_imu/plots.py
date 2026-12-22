@@ -6,7 +6,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from scipy.spatial.transform import Rotation
-from racing.vision import CAMERA_FROM_BODY,K_INV
+from examples.aigp.racing.vision import CAMERA_FROM_BODY,K_INV
 
 plt.rcParams.update({'font.size':9,'axes.grid':True,'grid.alpha':.2,'figure.dpi':130})
 

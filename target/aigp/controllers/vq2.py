@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from miniflight.position import PositionConfig, track_velocity
-from racing.pilot import Pilot
+from examples.aigp.racing.pilot import Pilot
 from target.aigp.controllers import ProgramController
 
 

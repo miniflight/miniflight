@@ -2,9 +2,9 @@ import gzip,json,tempfile,unittest
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
-from racing.gate_filter import GateFilter
-from racing.relocalization import locate,bootstrap,POINTS
-from racing.vision import K,CAMERA_FROM_BODY as C
+from examples.aigp.racing.gate_filter import GateFilter
+from examples.aigp.racing.relocalization import locate,bootstrap,POINTS
+from examples.aigp.racing.vision import K,CAMERA_FROM_BODY as C
 from examples.aigp.experiments.camera_imu.gate_filter_events import export,replay,state
 
 

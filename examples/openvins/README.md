@@ -1,6 +1,12 @@
-This builds the optional OpenVINS backend for `target.openvins.OpenVINS`.
-It accepts paired IMU samples and camera frames. Estimates use a local z-down
+The optional [OpenVINS observer](openvins.py) estimates motion from camera and IMU data.
+Estimates use a local z-down
 frame whose origin and heading can be registered once to an external frame.
+
+Import the observer from the repository root after installing NumPy and OpenCV.
+
+```python
+from examples.openvins import OpenVINS
+```
 
 Install Eigen, OpenCV, Boost and Ceres, then build against the upstream source.
 The verified upstream revision is `69488123ed9362dd44b6f28e7f4680abbff1442b`.

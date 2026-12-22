@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 import cv2
 
-from racing.joint import solve_window
-from racing.vision import mapped_aperture
+from examples.aigp.racing.joint import solve_window
+from examples.aigp.racing.vision import mapped_aperture
 
 
 class GateReturnTest(unittest.TestCase):

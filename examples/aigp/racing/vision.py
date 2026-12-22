@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from racing.gate_pose import estimate, fit_outline
+from .gate_pose import estimate, fit_outline
 
 K = np.array([[320., 0, 320.], [0, 320., 180.], [0, 0, 1.]])
 K_INV = np.linalg.inv(K)

@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 from target.replay import Calls
-from racing.gate_filter import GateFilter,GateHistory
+from examples.aigp.racing.gate_filter import GateFilter,GateHistory
 from examples.aigp.experiments.camera_imu import sensors,continuous_control
-from racing import vision
+from examples.aigp.racing import vision
 
 
 class ContinuousControlTest(unittest.TestCase):

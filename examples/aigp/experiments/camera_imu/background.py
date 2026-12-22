@@ -12,8 +12,8 @@ from scipy.spatial.transform import Rotation, Slerp
 
 from common.math import Quaternion
 from miniflight.attitude import gyro_step
-from racing.geometry import landmark_covariance, map_pose, triangulate_views
-from racing import vision
+from examples.aigp.racing.geometry import landmark_covariance, map_pose, triangulate_views
+from examples.aigp.racing import vision
 from target.aigp.experiments.patch_track import seeds, track
 
 ROOT = Path(sys.argv[1]).resolve()

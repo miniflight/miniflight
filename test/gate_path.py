@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from racing.gate_path import GateCurve,SpeedReference,unit,crossing_direction
+from examples.aigp.racing.gate_path import GateCurve,SpeedReference,unit,crossing_direction
 
 
 class GatePathTest(unittest.TestCase):

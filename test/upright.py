@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
-from racing.upright import edge_gravity,split_upright
+from examples.aigp.racing.upright import edge_gravity,split_upright
 from test.gate_filter import filter,POINTS
 
 

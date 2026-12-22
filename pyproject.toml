@@ -27,7 +27,7 @@ examples = [
     "gymnasium",
 ]
 [tool.setuptools.packages.find]
-include = ["miniflight*", "common*", "target*", "racing*"]
+include = ["miniflight*", "common*", "target*", "examples.aigp.racing", "examples.openvins"]
 namespaces = false
 
 [tool.setuptools.package-data]
