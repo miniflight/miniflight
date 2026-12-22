@@ -174,6 +174,8 @@ class AIGPSimulator:
                     self.arm_phase = ArmPhase.ARM_REQUESTED
                     self.vehicle.arm()
                 self.vehicle.send(command)
+                if self.controller.command_sent is not None:
+                    self.controller.command_sent(command)
 
             try:
                 run(read_signals, lambda *signals: update_controller(self.controller, *signals), send_command, hz=self.hz, clock=self.clock)

@@ -165,6 +165,7 @@ class RecordedController(BaseController):
 
     def __call__(self):
         self.controller = self.create()
+        self.command_sent = getattr(self.controller, "command_sent", None)
         self.phase = ControllerPhase.READY
         self.record(event="init")
         return self
@@ -362,6 +363,7 @@ def replay(create, path, signals=None):
     """Replay input batches through Vehicle and controller; runtime lifecycle is not replayed."""
     updates, phase, controller = 0, ControllerPhase.WAITING_FOR_INIT, None
     client = ReplayClient()
+    command = None
     with open_trace(path) as source, ExitStack() as cleanup:
         if _read_header(source).get("format") != 3:
             raise ValueError("older recordings lack native race state; use their recorded controller API")
@@ -373,6 +375,10 @@ def replay(create, path, signals=None):
                 controller = create()
                 if phase is not ControllerPhase.TERMINAL:
                     phase = ControllerPhase.READY
+            if row["event"] == "sent" and phase is ControllerPhase.READY and command is not None:
+                if controller.command_sent is not None and row["command"] == command_data(command):
+                    controller.command_sent(command)
+                command = None
             if row["event"] != "update":
                 continue
             if phase is not ControllerPhase.READY:

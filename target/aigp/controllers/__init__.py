@@ -22,6 +22,8 @@ class Gate:
 
 
 class BaseController:
+    command_sent = None  # Optional callback for programs that predict motion from sent commands.
+
     def update(self, telemetry: tuple["Packet", ...], frames: tuple[Frame, ...],
                race_state: "NativeRaceState | None") -> Command | None:
         """Read vehicle.state and return a command; AIGP events remain available.
@@ -44,6 +46,7 @@ class ProgramController(BaseController):
 
     def __init__(self, program):
         self.program = program
+        self.command_sent = getattr(program, "command_sent", None)
 
     def observations(self, state: State) -> State:
         return state

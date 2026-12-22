@@ -173,9 +173,10 @@ class Pilot:
             raise TimeoutError(f"lost visual support approaching gate {self.index}")
         drag = f.R @ quadratic_resistance(f.R.T @ f.v, self.config.body_resistance_per_m)
         attitude = Rotation.from_matrix(f.R).as_euler('xyz')
-        command = self.track(self.config, f.v, attitude, velocity, self.heading, bend + drag - f.ba)
-        self.history.command(state.time, [command.thrust])
-        return command
+        return self.track(self.config, f.v, attitude, velocity, self.heading, bend + drag - f.ba)
+
+    def command_sent(self, command: BodyRates) -> None:
+        self.history.command(self.history.time, [command.thrust])
 
     def map_state(self):
         if self.history is None or not self.history.filter.last_visual:

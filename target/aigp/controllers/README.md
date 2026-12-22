@@ -24,6 +24,9 @@ and the latest frame. Motion uses NED; angular observations use FRD. Each sample
 retains its own timestamp. Motor channels and image pixels retain reported values.
 Unavailable samples are `None`; `state.time` and `state.dt` belong to the IMU.
 Keep controller history, such as integrals; do not keep another sensor cache.
+For programs that predict motion from their own commands, implement
+`command_sent(command)`. The runner calls it after a successful send. A stale
+or rejected command never enters this history.
 `state.imu_samples` contains every accepted accelerometer/gyro pair in this read,
 in arrival order. `state.acceleration` and `state.gyro` retain the latest pair.
 

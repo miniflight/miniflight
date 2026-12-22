@@ -1,8 +1,11 @@
 """Exercise the same flight program with fresh and restored visual evidence."""
 
+from contextlib import nullcontext
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -10,7 +13,11 @@ from miniflight import BodyRates, Frame, State
 from miniflight.state import ImuSample
 from racing.pilot import OPENING, Pilot, crossing_speed
 from racing.vision import CAMERA_FROM_BODY, K
+from target.aigp.controllers import BaseController, ProgramController
 from target.aigp.controllers.vq2 import CONFIG, Controller
+from target.aigp.experiments.recording import RecordedController, command_data, recording, replay
+from target.aigp.native import NativeRaceState
+from target.aigp.simulator import AIGPSimulator
 
 
 def stationary(i):
@@ -28,6 +35,45 @@ def aperture():
 
 
 class PilotTest(unittest.TestCase):
+    def test_replay_uses_only_sent_commands(self):
+        dropped, sent = BodyRates(thrust=.2), BodyRates(thrust=.3)
+        controller = Mock(spec=BaseController)
+        controller.update.side_effect = [dropped, sent, dropped, sent]
+        path = Path(self.enterContext(TemporaryDirectory())) / "flight.jsonl"
+        with recording(path) as record:
+            wrapper = RecordedController(lambda: controller, record)()
+            wrapper.update((), (), None)
+            wrapper.update((), (), None)
+            record(event="sent", command=command_data(sent))
+            wrapper.command_sent(sent)
+        controller.command_sent.assert_called_once_with(sent)
+        controller.command_sent.reset_mock()
+        self.assertEqual(replay(lambda: controller, path), 2)
+        controller.command_sent.assert_called_once_with(sent)
+
+    def test_stale_command_never_reaches_the_target_or_program_history(self):
+        clock = Mock()
+        clock.monotonic.return_value = 0.
+        client = Mock(connected=True, packets=(), state=stationary(0))
+        client.read.return_value = client.state
+        race = NativeRaceState(True, True, False, 0., 0, -1., 0.)
+        reader = Mock()
+        reader.poll.return_value = (race,)
+        program = Mock()
+
+        def slow_update(state):
+            clock.monotonic.return_value = .2
+            return BodyRates(thrust=.3)
+
+        program.update.side_effect = slow_update
+        recorded = RecordedController(lambda: ProgramController(program), Mock())
+        sim = AIGPSimulator(recorded, client=client, clock=clock, race_reader=reader,
+                            timeout=.1, race_status_timeout=1., launcher=lambda *a, **kw: nullcontext())
+        with self.assertRaisesRegex(TimeoutError, "stale IMU"):
+            sim.rollout()
+        client.send.assert_not_called()
+        program.command_sent.assert_not_called()
+
     def test_uncertainty_cannot_reward_speed(self):
         direction = np.array([1., 0., 0.])
         speeds = [crossing_speed(np.eye(3) * v, direction, 6.) for v in (0., .02, .25, 1., 9.)]
@@ -41,7 +87,14 @@ class PilotTest(unittest.TestCase):
             for i in range(1, 4):
                 self.assertIsNone(pilot.update(replace(stationary(i), frame=first.frame)))
             self.assertIsNone(pilot.update(stationary(4)))
-            self.assertIsInstance(pilot.update(stationary(5)), BodyRates)
+            command = pilot.update(stationary(5))
+            self.assertIsInstance(command, BodyRates)
+            self.assertEqual(pilot.history.commands, [])
+            pilot.command_sent(command)
+            self.assertEqual(len(pilot.history.commands), 1)
+            stamp, thrust = pilot.history.commands[0]
+            self.assertEqual(stamp, stationary(5).time)
+            np.testing.assert_array_equal(thrust, [command.thrust])
         prior = pilot.map_state()
         self.assertEqual(len(prior["gates"]), 1)
         restored = Pilot(CONFIG, prior=prior)
