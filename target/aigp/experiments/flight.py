@@ -96,7 +96,8 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
         controller = make()
         position = controller.position if name == "r1_motors" else controller
         metadata["controller_config"] = asdict(position.config)
-        metadata["trajectory_pid"] = dict(kp=position.kp, ki=position.ki, kd=position.kd)
+        if reference is not None:
+            metadata["trajectory_pid"] = dict(kp=position.kp, ki=position.ki, kd=position.kd)
         if name == "r1_motors":
             metadata["rate_pid"] = dict(kp=controller.kp, ki=controller.ki)
     if race_reader is not None:
