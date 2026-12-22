@@ -97,7 +97,7 @@ state = vehicle.read(timeout=0)
 packets = client.packets  # Raw AIGP events and recording inputs.
 telemetry = tuple(p for p in packets if not isinstance(p.data, bytes))
 frames = tuple(p.decoded for p in packets if isinstance(p.data, bytes) and p.decoded is not None)
-command = controller.update(telemetry, frames, race_state)
+command = controller.step(state, telemetry, frames, race_state)
 ```
 
 `telemetry` contains new ordered MAVLink arrivals. `Packet.data` retains every
@@ -114,7 +114,7 @@ read once when the track is ready and kept separate from the course packets.
 frame IDs and original device nanosecond timestamps. Empty tuples mean no new
 arrivals. These two ports do not produce synchronized controller steps.
 
-The target decodes and selects observations into `vehicle.state`. The controller
+The target decodes and selects observations into `state`. The controller
 owns its control history and mission geometry. The runner gates commands on native GO,
 valid IMU receipt and native finish. It passes inputs before GO and at finish.
 

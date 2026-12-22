@@ -5,7 +5,7 @@ from math import hypot
 
 import numpy as np
 
-from miniflight import Ned, vehicle
+from miniflight import Ned
 from miniflight.attitude import stationary_rotation
 from target.aigp.controllers import BaseController
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, aperture_candidates
@@ -18,11 +18,10 @@ class Controller(BaseController):
         self.gates = {} if gates is None else gates
         self.centers = deque(maxlen=3)
 
-    def update(self, telemetry, frames, race_state):
+    def step(self, state, telemetry, frames, race_state):
         if race_state is None or not race_state.started or race_state.active_gate_index != 0:
             return None
-        state = vehicle.state
-        if state.acceleration is None or state.gyro is None:
+        if state is None or state.acceleration is None or state.gyro is None:
             return None
         if abs(hypot(*state.acceleration) - 9.81) > .5 or hypot(*state.gyro) > .05:
             self.centers.clear()

@@ -14,7 +14,7 @@ import time
 
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import BodyRates, run, vehicle
+from miniflight import BodyRates, Vehicle, run
 from examples.aigp.monitor import Monitor
 from target.aigp.controllers import BaseController, get_available_controllers, load_controller, update_controller
 from target.aigp.client import HeartbeatCadence, SimulatorClient
@@ -73,7 +73,7 @@ class AIGPSimulator:
         self.finish_before = finish_before
         self.startup_timeout = startup_timeout
         self.client = SimulatorClient() if client is None else client
-        self.vehicle = vehicle
+        self.vehicle = Vehicle(self.client)
         self.monitor = Monitor()
         self.monitor_path = Path(monitor_path) if monitor_path is not None else BASE / ".runtime/rollouts" / f"{target}-{time.time_ns()}.png"
         self.status = None
@@ -93,7 +93,6 @@ class AIGPSimulator:
         self.phase = RolloutPhase.WAITING_FOR_PEER
         with ExitStack() as cleanup:
             cleanup.callback(setattr, self, "phase", RolloutPhase.CLOSED)
-            self.vehicle.bind(self.client)
             cleanup.callback(self.vehicle.disconnect)
             self.vehicle.connect()
             process = cleanup.enter_context(self.launcher(self.target, simulator_args, attach=attach,

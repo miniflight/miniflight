@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import Command, Frame, vehicle
+from miniflight import Command, Frame, Vehicle
 from tools.profiling import timing_data
 from target.aigp.client import ConnectionPhase, Packet, SimulatorClient
 from target.aigp.controllers import BaseController, update_controller
@@ -368,7 +368,7 @@ def replay(create, path, signals=None):
     with open_trace(path) as source, ExitStack() as cleanup:
         if _read_header(source).get("format") != 3:
             raise ValueError("older recordings lack native race state; use their recorded controller API")
-        vehicle.bind(client)
+        vehicle = Vehicle(client)
         cleanup.callback(vehicle.disconnect)
         for line in source:
             row = json.loads(line)

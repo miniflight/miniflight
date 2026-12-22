@@ -4,7 +4,7 @@ from enum import Enum, auto
 
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import MotorControls, motor_control, vehicle
+from miniflight import MotorControls, motor_control
 from tools.profiling import timed
 from target.aigp import MOTOR_MIX
 from target.aigp.controllers import BaseController
@@ -29,7 +29,7 @@ class Controller(BaseController):
         self.gyro = self.rate_request = self.torque = self.motor_request = None
 
     @timed('motor_control_total')
-    def update(self, telemetry, frames, race_state) -> MotorControls | None:
+    def step(self, state, telemetry, frames, race_state) -> MotorControls | None:
         for packet in telemetry:
             message = packet.data
             kind = message.get_type()
@@ -39,21 +39,20 @@ class Controller(BaseController):
                 if self.rate_phase is RatePhase.WAITING_FOR_ARM_ACK:
                     self.arm_received_at = packet.received_at
                     self.rate_phase = RatePhase.WAITING_FOR_POST_ARM_SAMPLE
-        request = self.position.update(telemetry, frames, race_state)
-        state = vehicle.state
+        request = self.position.step(state, telemetry, frames, race_state)
         feedback = None if state is None else state.rate_feedback
         if request is None or feedback is None:
             return None
-        stamp, received_at, self.gyro = feedback
+        self.imu_time, received_at, self.gyro = feedback
         post_arm_sample = self.rate_phase is not RatePhase.WAITING_FOR_ARM_ACK and received_at > self.arm_received_at
-        dt = stamp - self.time if self.rate_phase is RatePhase.INTEGRATING and post_arm_sample else 0
+        dt = self.imu_time - self.time if self.rate_phase is RatePhase.INTEGRATING and post_arm_sample else 0
         self.integral_dt = dt
         if dt > .3:
             raise TimeoutError("rate feedback lost its cadence")
         command, self.torque, integral = motor_control(request, self.gyro, self.integral, dt,
                                                        kp=self.kp, ki=self.ki, coefficients=MOTOR_MIX)
         self.rate_request, self.motor_request = request.rates, command.outputs
-        self.integral, self.time = integral, stamp if post_arm_sample else None
+        self.integral, self.time = integral, self.imu_time if post_arm_sample else None
         if self.rate_phase is not RatePhase.WAITING_FOR_ARM_ACK:
             self.rate_phase = RatePhase.INTEGRATING if post_arm_sample else RatePhase.WAITING_FOR_POST_ARM_SAMPLE
         return command

@@ -23,9 +23,9 @@ class GateController(joint.GateController):
         if self.recovery_stop is not None:return False
         return self.inertial.time-self.inertial.history.filter.last_full_visual.get(self.gate_number,-np.inf)<.3
 
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         if sensors.SETTINGS.get('view_recovery',False) and self.recovery_stop is not None and self.phase is sensors.Phase.FINAL_IMU:self.phase=sensors.Phase.TRACKING
-        return super().update(telemetry,frames,race_state)
+        return super().step(state,telemetry,frames,race_state)
 
     def end_direction(self,f,center):
         previous=f.gates.get(self.gate_number-1);future=f.gates.get(self.gate_number+1)

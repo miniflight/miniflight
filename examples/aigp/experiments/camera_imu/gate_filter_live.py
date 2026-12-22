@@ -147,8 +147,8 @@ class GateController(course.GateController):
         if h is not None and self.gate_number in h.filter.gates:return h.filter.relative(self.gate_number)[0]
         return super().gate_relative()
 
-    def update(self,telemetry,frames,race_state):
-        request=super().update(telemetry,frames,None)
+    def step(self,state,telemetry,frames,race_state):
+        request=super().step(state,telemetry,frames,None)
         # A confirmed lookahead can become current before another image arrives.
         h=getattr(self.inertial,'history',None)
         if h is not None and self.locked is not None and self.gate_number not in h.filter.gates and self.last_image_id is not None:
@@ -251,8 +251,8 @@ class Controller(course.Controller):
         self.gate=GateController(calls);self.motor=sensors.Motors(position=self.gate)
         self.timing=self.gate.timing;self.motor.timing=self.timing
 
-    def update(self,telemetry,frames,race_state):
-        command=super().update(telemetry,frames,None)
+    def step(self,state,telemetry,frames,race_state):
+        command=super().step(state,telemetry,frames,None)
         h=self.gate.inertial.history
         if command is not None and h is not None:
             f=h.filter

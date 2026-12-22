@@ -1,7 +1,7 @@
 # AIGP commands
 
 The arena supplies native arrivals through
-[`BaseController.update(telemetry, frames, race_state)`](../controllers/README.md).
+[`BaseController.step(state, telemetry, frames, race_state)`](../controllers/README.md).
 `SimulatorClient.send` encodes the returned command. The runner handles arming
 and disarming.
 
@@ -71,7 +71,7 @@ attitude. Zero rates request a stop in rotation. Hover needs suitable thrust and
 adapter's `SET_POSITION_TARGET_LOCAL_NED` encoder. The command type selects the
 active fields and mask; zero-valued coordinates remain active requests.
 `BodyRates` uses the attitude-target encoder. Masks and frame conversions stay
-inside the adapter; `BaseController.update` returns the original command values.
+inside the adapter; `BaseController.step` returns the original command values.
 
 `MotorControls` carries finite input values in target motor order. The target
 defines their scale and limits. AIGP uses four inputs and pads the remaining

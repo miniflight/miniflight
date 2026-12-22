@@ -2,7 +2,7 @@
 
 from enum import Enum, auto
 
-from miniflight import BodyRates, vehicle
+from miniflight import BodyRates
 from target.aigp.experiments.gate_hold import Controller as GateHold
 from target.aigp.experiments.probe import Probe
 
@@ -20,11 +20,11 @@ class Controller(Probe):
         self.hold = GateHold()
         self.timing_phase = TimingPhase.GATE_HOLD
 
-    def update(self, telemetry, frames, race_state):
+    def step(self, state, telemetry, frames, race_state):
         if self.timing_phase is TimingPhase.GATE_HOLD:
             try:
-                return self.hold.update(telemetry, frames, race_state)
+                return self.hold.step(state, telemetry, frames, race_state)
             except StopIteration:
-                self.settle_at(self.hold.target, vehicle.state.time)
+                self.settle_at(self.hold.target, state.time)
                 self.timing_phase = TimingPhase.PULSES
-        return super().update(telemetry, frames, race_state)
+        return super().step(state, telemetry, frames, race_state)

@@ -8,7 +8,6 @@ import cv2
 from scipy.spatial.transform import Rotation, Slerp
 from common.math import Quaternion
 
-from miniflight import vehicle
 from miniflight.attitude import gyro_step, stationary_rotation
 from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance
 from tools.profiling import timed
@@ -388,8 +387,7 @@ class GateController(BaseController):
             self.previous = (self.inertial.camera_pose(stamp)[0], rotation, corners, pose)
             self.last_relative_position=self.inertial.camera_pose(stamp)[0].copy()
 
-    def update(self, telemetry, frames, race_state):
-        state = vehicle.state
+    def step(self, state, telemetry, frames, race_state):
         assert state.motion is None and state.attitude is None
         assert all(packet.data.get_type() in ALLOWED for packet in telemetry)
         self.inertial.update(state.imu_increments)

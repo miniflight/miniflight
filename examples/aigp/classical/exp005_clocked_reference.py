@@ -86,7 +86,7 @@ class Controller(BaseController):
     def tracking_acceleration(self, acceleration, position_error, velocity_error, schedule_error):
         return acceleration + self.config.velocity_gain * (velocity_error + self.config.position_gain * (position_error + schedule_error))
 
-    def update(self, telemetry, frames, race_state) -> BodyRates | None:
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | None:
         if race_state is None or not race_state.started:
             return None
         if race_state.completed:

@@ -25,8 +25,8 @@ class ThrustResponseTest(unittest.TestCase):
     def test_collection_finish_is_not_a_gate_crossing(self):
         from examples.aigp.experiments.camera_imu import controller
         c=object.__new__(controller.GateController);c.pending=[];c.completed=[];c.phase=sensors.Phase.TRACKING
-        with patch.object(sensors.GateController,'update',side_effect=StopIteration('public thrust excitation complete')):
-            with self.assertRaises(StopIteration):c.update((),(),None)
+        with patch.object(sensors.GateController,'step',side_effect=StopIteration('public thrust excitation complete')):
+            with self.assertRaises(StopIteration):c.step(None,(),(),None)
         self.assertEqual(c.completed,[])
 
     def test_camera_response_recovers_thrust_across_different_initial_states(self):

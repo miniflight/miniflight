@@ -156,14 +156,14 @@ class PublicCalibrationTest(unittest.TestCase):
         from examples.aigp.experiments.camera_imu import sensors
         from examples.aigp.racing import vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
-        with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
+        with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.setup_started=1.
             c.inertial.rotation=Quaternion();c.inertial.time=1.;c.observe=Mock()
             c.inertial.camera_pose=lambda t:None if t>c.inertial.time else (np.zeros(3),vision.CAMERA_FROM_BODY.T)
             frame=Frame(1,1_100_000_000,1001.1,np.zeros((360,640,3),np.uint8))
-            self.assertIsNone(c.update((),(frame,),None));c.observe.assert_not_called()
+            self.assertIsNone(c.step(state,(),(frame,),None));c.observe.assert_not_called()
             state.time=c.inertial.time=1.2
-            self.assertIsNone(c.update((),(),None));c.observe.assert_called_once()
+            self.assertIsNone(c.step(state,(),(),None));c.observe.assert_called_once()
             self.assertEqual(c.pending,[])
 
     def test_clipped_frame_retains_two_measured_top_corners(self):
@@ -216,10 +216,10 @@ class PublicCalibrationTest(unittest.TestCase):
         from examples.aigp.experiments.camera_imu import sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.)
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
-        with patch.dict(sensors.SETTINGS,position_config=config,visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
+        with patch.dict(sensors.SETTINGS,position_config=config,visual_initialization=True):
             controller=sensors.GateController();controller.phase=sensors.Phase.SHIFTING
             controller.inertial.rotation=Quaternion();controller.inertial.time=1.;controller.setup_started=1.
-            self.assertIsNone(controller.update((),(),None))
+            self.assertIsNone(controller.step(state,(),(),None))
             self.assertIsNone(controller.locked)
 
     def test_visual_setup_origin_change_preserves_the_observed_gate(self):
@@ -229,7 +229,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from examples.aigp.experiments.camera_imu import sensors
         from examples.aigp.racing import vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)
-        with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True),patch.object(sensors,'vehicle',SimpleNamespace(state=state)):
+        with patch.dict(sensors.SETTINGS,position_config=dict(hover_thrust=.27,thrust_acceleration=60.),visual_initialization=True):
             c=sensors.GateController();c.phase=sensors.Phase.SHIFTING;c.locked=1;c.setup_started=0.;c.setup_steady=.5
             c.inertial.rotation=Quaternion();c.inertial.time=1.;c.inertial.position=np.array([.2,-.5,-1.])
             c.anchor=np.array([20.,1.,2.]);c.direction=np.array([1.,0.,0.]);c.last_image_time=1.;c.last_image_id=1
@@ -237,7 +237,7 @@ class PublicCalibrationTest(unittest.TestCase):
             relative=c.anchor-c.inertial.position;c.last_relative_gate=relative.copy();c.last_relative_position=c.inertial.position.copy()
             c.previous=(c.inertial.position.copy(),vision.CAMERA_FROM_BODY.T,np.zeros((4,2)),None)
             c.last_gate_corners=np.zeros((4,3));c.inertial.rotations=[vision.CAMERA_FROM_BODY.T.copy()]
-            with patch.object(c,'drive',return_value=None):c.update((),(),None)
+            with patch.object(c,'drive',return_value=None):c.step(state,(),(),None)
             np.testing.assert_allclose(c.anchor,relative);np.testing.assert_allclose(c.gate_relative(),relative)
             self.assertEqual(c.phase,sensors.Phase.TRACKING)
             self.assertEqual(c.inertial.times,[1.])

@@ -1,6 +1,5 @@
 """Stationary training views of gate one through the existing position hold."""
 
-from miniflight import vehicle
 from target.aigp.experiments.gate_hold import Controller as GateHold
 
 
@@ -14,10 +13,10 @@ class Controller(GateHold):
         self.offsets = iter(self.offsets)
         self.offset = next(self.offsets)
 
-    def update(self, telemetry, frames, race_state):
+    def step(self, state, telemetry, frames, race_state):
         try:
-            return super().update(telemetry, frames, race_state)
+            return super().step(state, telemetry, frames, race_state)
         except StopIteration:
             self.offset = next(self.offsets)
-            self.stage_from_current_target(vehicle.state.time)
-            return super().update(telemetry, frames, race_state)
+            self.stage_from_current_target(state.time)
+            return super().step(state, telemetry, frames, race_state)

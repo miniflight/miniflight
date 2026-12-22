@@ -141,10 +141,10 @@ class GateController(single.GateController):
             self.direction /= np.linalg.norm(self.direction)
         self.observe_ahead(frame, stamp, position, rotation)
 
-    def update(self, telemetry, frames, race_state):
+    def step(self, state, telemetry, frames, race_state):
         ahead_frames = list(self.pending)+list(frames)
         try:
-            request = super().update(telemetry, frames, None)
+            request = super().step(state, telemetry, frames, None)
         except StopIteration:
             if self.phase is not single.Phase.COMPLETE:raise
             self.completed.append(dict(gate=self.gate_number, imu_time=self.inertial.time,

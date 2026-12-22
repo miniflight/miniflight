@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import cv2
 
-from miniflight import run, vehicle
+from miniflight import run
 from miniflight.state import Frame, ImuClock, ImuIncrement
 from miniflight.position import quadratic_resistance
 from tools.profiling import timed,timing_data
@@ -208,19 +208,19 @@ class GateController(base.GateController):
         target[2]+=alignment_step(0.,1.,.5 if bearing is None else bearing,1.)
         return target
 
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         if self.alignment_active:
             self.search_waypoint(frames)
         if self.gate_number>1 and self.phase is base.single.Phase.ACQUIRING and self.acquisition_prior is None:
             self.handoff_target=self.search_waypoint(frames)
-        request=super().update(telemetry,frames,None)
+        request=super().step(state,telemetry,frames,None)
         if self.locked is not None and base.SETTINGS.get('motion_prediction')=='command_model' and self.inertial.force_model is None:
             self.inertial.force_model=lambda body,velocity:command_specific_force(self.config,self.motor_outputs,body,velocity)
         if self.gate_number>1 and self.phase is base.single.Phase.ACQUIRING:
             self.signal['search_hint']=self.search_hint
         if self.gate_number==base.SETTINGS['gates_to_pass'] and self.locked is not None:
             # Extrapolate to command time, including ordinary gaps between IMU packets.
-            age=max(0.,min(.3,self.calls.monotonic()-vehicle.state.received_at))
+            age=max(0.,min(.3,self.calls.monotonic()-state.received_at))
             position=self.inertial.position+self.inertial.velocity*age
             if self.gate_remaining()-(self.inertial.velocity @ self.direction)*age < -base.SETTINGS.get('finish_beyond_m',0.):
                 self.phase=base.single.Phase.COMPLETE
@@ -240,9 +240,9 @@ class Controller(base.single.BaseController):
         self.timing=self.gate.timing;self.motor.timing=self.timing
 
     @timed('controller_total')
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         self.timing.clear()
-        command=self.motor.update(telemetry,frames,None)
+        command=self.motor.step(state,telemetry,frames,None)
         if command is not None:
             self.gate.motor_outputs=command.outputs
             self.gate.signal.update(gyro=self.motor.gyro,rate_request=self.motor.rate_request,rate_integral=self.motor.integral)
@@ -272,10 +272,11 @@ def execute(calls,record,path,reader=None,client=None,controller_factory=None):
     score_reader=RaceReader(calls,reader)
     began=calls.monotonic();ready=None;error=None;reason=None;armed_at=None
     heartbeat=HeartbeatCadence()
-    vehicle.bind(client)
+    vehicle=cleanup.vehicle
+    state=None
     vehicle.connect()
     def read_signals(now):
-        nonlocal ready,reason
+        nonlocal ready,reason,state
         client.timing.clear()
         state=vehicle.read(timeout=0)
         record(event='profile',scope='sensor_io',stages=timing_data(client.timing))
@@ -303,11 +304,11 @@ def execute(calls,record,path,reader=None,client=None,controller_factory=None):
         nonlocal armed_at
         if command is None:
             return
-        if calls.monotonic()-vehicle.state.received_at>.3:
+        if calls.monotonic()-state.received_at>.3:
             raise TimeoutError('sensor-only command exceeded IMU age limit')
         if cleanup.arm_phase is ArmPhase.IDLE:
             vehicle.validate(command);vehicle.arm();cleanup.arm_phase=ArmPhase.ARM_REQUESTED
-            armed_at=vehicle.state.time
+            armed_at=state.time
         vehicle.send(command)
         if base.SETTINGS.get('command_epoch')=='public_send':
             stamp=client.command_time(calls.monotonic())

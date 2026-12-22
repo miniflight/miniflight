@@ -4,7 +4,7 @@ import math
 from enum import Enum, auto
 
 from common.math import Vector3D
-from miniflight import Ned, PositionNed, vehicle
+from miniflight import Ned, PositionNed
 from target.aigp.client import TrackInfo
 from target.aigp.controllers import BaseController
 
@@ -67,9 +67,8 @@ class Controller(BaseController):
     def __init__(self):
         self.follower = GateFollower()
 
-    def update(self, telemetry, frames, race_state) -> PositionNed | None:
+    def step(self, state, telemetry, frames, race_state) -> PositionNed | None:
         self.follower.observe_course(telemetry)
-        state = vehicle.state
         if (state is None or state.motion is None or state.received_at is None or race_state is None
                 or not race_state.started or not self.follower.has_course_for(race_state)):
             return None

@@ -3,7 +3,7 @@
 import math
 from enum import Enum, auto
 
-from miniflight import PositionNed, vehicle
+from miniflight import PositionNed
 from target.aigp.controllers import BaseController
 
 
@@ -29,10 +29,9 @@ class Controller(BaseController):
         self.phase = HoldPhase.STAGING
         self.started, self.steady = stamp, None
 
-    def update(self, telemetry, frames, race_state) -> PositionNed | None:
+    def step(self, state, telemetry, frames, race_state) -> PositionNed | None:
         if self.phase is HoldPhase.COMPLETE:
             raise StopIteration
-        state = vehicle.state
         if state is None or state.time is None or state.motion is None or race_state is None or not race_state.started:
             return None
         position, velocity = state.motion.position, state.motion.velocity

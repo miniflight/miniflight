@@ -163,8 +163,8 @@ class Controller(AxialDrag):
         self.target = self.reference(self.phase, 0), self.reference(self.phase, 1), realized
         return BodyRates(*((requested[:3]-bias)/gain), throttle)
 
-    def update(self, telemetry, frames, race_state):
-        baseline = super().update(telemetry, frames, race_state)
+    def step(self, state, telemetry, frames, race_state):
+        baseline = super().step(state, telemetry, frames, race_state)
         if baseline is None or race_state.completed:
             return baseline
         stamp, position, velocity, angles = self.measurement

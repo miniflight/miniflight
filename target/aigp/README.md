@@ -93,14 +93,14 @@ Cleanup waits for a newly received disarmed heartbeat. Missing confirmation fail
 an otherwise successful run; an existing flight error is preserved.
 
 Put your code in `target/aigp/controllers/mine.py` and export
-`class Controller(BaseController)` with `update(telemetry, frames, race_state)`.
+`class Controller(BaseController)` with `step(state, telemetry, frames, race_state)`.
 Return a command. See the [small controller example](controllers/README.md).
 
 ```sh
 python -m target.aigp.simulator vq1.r1 --controller mine
 ```
 
-Read physical observations through `vehicle.state`. AIGP events retain
+Each call receives the physical observations in `state`. AIGP events retain
 their raw packets. The runner handles timing, arming, race finish, and
 shutdown. See the [packet formats](docs/wiring.md).
 

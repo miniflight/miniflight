@@ -5,7 +5,7 @@ from target.aigp.simulator import AIGPSimulator
 
 
 class Observe(BaseController):
-    def update(self, telemetry, frames, race_state):
+    def step(self, state, telemetry, frames, race_state):
         for packet in telemetry:
             if packet.data.get_type() == "LOCAL_POSITION_NED":
                 print(packet.data)

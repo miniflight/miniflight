@@ -9,7 +9,7 @@ from statistics import fmean, median, pstdev
 
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import BodyRates, PositionNed, vehicle
+from miniflight import BodyRates, PositionNed
 from target.aigp.controllers import BaseController
 from target.aigp.experiments.recording import RecordedClient, RecordedController, command_data, read_metadata, recording, replay as replay_controller
 from target.aigp.native import BASE, SHIPPING, sha256
@@ -60,10 +60,9 @@ class Probe(BaseController):
         self.phase = ProbePhase.SETTLING
         self.target, self.started_at, self.steady_at = target, stamp, None
 
-    def update(self, telemetry, frames, race_state) -> BodyRates | PositionNed | None:
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | PositionNed | None:
         if self.phase is ProbePhase.DONE:
             raise StopIteration
-        state = vehicle.state
         if state is None or state.time is None or state.motion is None or state.attitude is None or race_state is None or not race_state.started:
             return None
         stamp = state.time
@@ -117,12 +116,12 @@ class TrackedProbe(BaseController):
         self.probe, self.record = probe, record
         self.feedback = YawRateFeedback(**(feedback_config or {}))
 
-    def update(self, telemetry, frames, race_state) -> BodyRates | PositionNed | None:
-        requested = self.probe.update(telemetry, frames, race_state)
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | PositionNed | None:
+        requested = self.probe.step(state, telemetry, frames, race_state)
         if self.record is not None:
             self.record(event="requested", command=command_data(requested))
         if isinstance(requested, BodyRates):
-            return replace(requested, yaw_rate=self.feedback.update(requested.yaw_rate, vehicle.state.gyro[2], self.probe.dt))
+            return replace(requested, yaw_rate=self.feedback.update(requested.yaw_rate, state.gyro[2], self.probe.dt))
         self.feedback.reset()
         return requested
 

@@ -1,6 +1,5 @@
 """The actual inputs and output of R1's acceleration law, before command limits."""
 
-from miniflight import vehicle
 
 def r1_signals(controller):
     if controller.requested_acceleration is None:
@@ -17,7 +16,7 @@ def r1_signals(controller):
 
 
 def motor_signals(controller):
-    return dict(imu_time_s=vehicle.state.time,
+    return dict(imu_time_s=controller.imu_time,
                 rate_time_s=controller.time,
                 integral_dt_s=controller.integral_dt,
                 rate_ref_frd_rad_s=list(controller.rate_request),

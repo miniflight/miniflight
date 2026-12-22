@@ -3,12 +3,12 @@
 Write one file in this directory and export `Controller(BaseController)`:
 
 ```python
-from miniflight import BodyRates, vehicle
+from miniflight import BodyRates
 from target.aigp.controllers import BaseController
 
 class Controller(BaseController):
-    def update(self, telemetry, frames, race_state) -> BodyRates | None:
-        if vehicle.state is None or vehicle.state.gyro is None:
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | None:
+        if state is None or state.gyro is None:
             return None
         return BodyRates()
 ```
@@ -21,8 +21,9 @@ native heartbeat. Recording and process replay use the same module loader.
 The runner calls `vehicle.read()` once per tick. A portable program implements
 `update(state)`. Its `ProgramController` adapter receives that tick's state in
 `step(state, telemetry, frames, race_state)` and selects the observations
-available to the program. Raw AI-GP controllers keep their three-argument
-`update` and can read `vehicle.state`.
+available to the program. Raw AI-GP controllers implement the same `step`.
+For older controllers, rename `update` to `step`, add `state` as the first
+argument after `self` and use it in place of `vehicle.state`.
 
 Motion uses NED and angular observations use FRD. Each sample
 retains its own timestamp. Motor channels and image pixels retain reported values.

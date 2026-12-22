@@ -3,7 +3,7 @@
 import math
 from enum import Enum, auto
 
-from miniflight import BodyRates, vehicle
+from miniflight import BodyRates
 from miniflight.position import PositionConfig, track_velocity, velocity_target
 from target.aigp.controllers import BaseController
 from target.aigp.controllers.r1_gates import Controller as GatePlanner
@@ -28,9 +28,8 @@ class Controller(BaseController):
         self.target_yaw = None
         self.heading_phase = HeadingPhase.ACQUIRING
 
-    def update(self, telemetry, frames, race_state) -> BodyRates | None:
-        target = self.course.update(telemetry, frames, race_state)
-        state = vehicle.state
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | None:
+        target = self.course.step(state, telemetry, frames, race_state)
         if target is None or state is None or state.attitude is None or state.received_at is None or state.received_at - state.attitude.received_at > 1:
             return None
         motion, attitude = state.motion, state.attitude

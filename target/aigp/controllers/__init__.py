@@ -12,23 +12,13 @@ if TYPE_CHECKING:
 class BaseController:
     command_sent = None  # Optional callback for programs that predict motion from sent commands.
 
-    def step(self, state, telemetry, frames, race_state):
-        """Keep the three-argument update API for controllers that consume raw AI-GP events."""
-        return self.update(telemetry, frames, race_state)
+    def step(self, state: State | None, telemetry: tuple["Packet", ...], frames: tuple[Frame, ...],
+             race_state: "NativeRaceState | None") -> Command | None:
+        """Return a command from this tick's observations and raw AI-GP events.
 
-    def update(self, telemetry: tuple["Packet", ...], frames: tuple[Frame, ...],
-               race_state: "NativeRaceState | None") -> Command | None:
-        """Read vehicle.state and return a command; AIGP events remain available.
-
-        telemetry retains ordered MAVLink packets, full fields and source clocks.
-        Packet.decoded contains RaceTelemetry, or TrackInfo when its transfer completes.
-        Packet.privileged labels native pose and course traffic.
-        frames contains newly completed BGR images, each with its own timestamp.
-        Empty tuples mean no new arrivals. Vehicle exposes the accepted samples;
-        the controller owns control history, such as integrals and references.
-        Inputs arrive before GO and at finish; the runner gates command sending.
-        race_state contains native GO, validity and separately derived mesh centers;
-        None means it is unavailable. Published Gate fields remain unchanged.
+        State holds the samples accepted by the target. Telemetry and frames
+        contain new arrivals only. The controller owns its control history.
+        Inputs arrive before GO and at finish. The runner gates command sending.
         """
         raise NotImplementedError
 

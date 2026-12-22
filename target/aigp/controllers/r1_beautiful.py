@@ -3,7 +3,7 @@
 from enum import Enum, auto
 
 from common.math import Quaternion, Vector3D
-from miniflight import BodyRates, vehicle
+from miniflight import BodyRates
 from miniflight.attitude import GyroAttitude, stationary_rotation
 from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance, trajectory_acceleration
 from target.aigp.controllers import BaseController
@@ -60,10 +60,9 @@ class Controller(BaseController):
             raise TimeoutError("privileged pose is stale")
         return motion.time
 
-    def update(self, telemetry, frames, race_state) -> BodyRates | None:
+    def step(self, state, telemetry, frames, race_state) -> BodyRates | None:
         if self.reference_phase is ReferencePhase.GATE_TARGETS:
             self.follower.observe_course(telemetry)
-        state = vehicle.state
         if state is None or state.time is None or state.gyro is None or state.acceleration is None or race_state is None:
             return None
         now = race_state.received_at if race_state.control_time is None else race_state.control_time

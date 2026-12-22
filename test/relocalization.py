@@ -72,8 +72,8 @@ class RelocalizationTest(unittest.TestCase):
         from examples.aigp.experiments.camera_imu.unknown_start import Controller
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
         with patch.dict(sensors.SETTINGS,position_config=model):controller=Controller(Calls(),dict(target=[5.,-1.2,-.6],yaw=-.18,delay_s=8.))
-        with patch.object(controller.setup,'update',return_value=None):
-            self.assertIsNone(controller.update([],[],None));self.assertIsNone(controller.update([],[],None))
+        with patch.object(controller.setup,'step',return_value=None):
+            self.assertIsNone(controller.step(None,[],[],None));self.assertIsNone(controller.step(None,[],[],None))
         self.assertEqual(controller.gate.signal,{})
 
     def test_cold_view_control_uses_pixels_without_a_map_pose(self):
@@ -85,9 +85,9 @@ class RelocalizationTest(unittest.TestCase):
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
         with patch.dict(sensors.SETTINGS,position_config=model):gate=unknown_start.ColdGate(Calls())
         state=SimpleNamespace(time=.5,imu_increments=[ImuIncrement(.5,.01,(0.,0.,-9.81),(0.,0.,0.))])
-        with patch.object(unknown_start,'vehicle',SimpleNamespace(state=state)),patch.object(gate.inertial,'acquire',return_value=False):
-            gate.inertial.primary=(.5,300.);request=gate.update([],[],None);self.assertLess(request.pitch_rate,0.);self.assertGreaterEqual(request.pitch_rate,-.08)
-            gate.inertial.primary=(.5,100.);request=gate.update([],[],None);self.assertGreater(request.pitch_rate,0.)
+        with patch.object(gate.inertial,'acquire',return_value=False):
+            gate.inertial.primary=(.5,300.);request=gate.step(state,[],[],None);self.assertLess(request.pitch_rate,0.);self.assertGreaterEqual(request.pitch_rate,-.08)
+            gate.inertial.primary=(.5,100.);request=gate.step(state,[],[],None);self.assertGreater(request.pitch_rate,0.)
         self.assertIsNone(gate.inertial.history);self.assertIsNone(gate.inertial.rotation)
 
     def test_dense_detection_buffer_preserves_the_motion_baseline(self):

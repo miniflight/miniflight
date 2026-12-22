@@ -76,7 +76,7 @@ class PilotTest(unittest.TestCase):
         dropped, sent = BodyRates(thrust=.2), BodyRates(thrust=.3)
         controller = BaseController()
         controller.command_sent = Mock()
-        controller.update = Mock(side_effect=[dropped, sent, dropped, sent])
+        controller.step = Mock(side_effect=[dropped, sent, dropped, sent])
         path = Path(self.enterContext(TemporaryDirectory())) / "flight.jsonl"
         with recording(path) as record:
             wrapper = RecordedController(lambda: controller, record)()

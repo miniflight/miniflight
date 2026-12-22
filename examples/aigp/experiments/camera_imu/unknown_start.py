@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 import json,subprocess,sys
 import time
 import numpy as np
-from miniflight import vehicle
 from miniflight.control import BodyRates
 from miniflight.position import acceleration_control,quadratic_resistance
 from tools.profiling import timed
@@ -84,11 +83,11 @@ class ColdAcquisition:
         super().__init__(calls);self.inertial=ColdInertial(self.config,getattr(calls,'record',None),calls);self.inertial.timing=self.timing
         self.hold_thrust=self.config.hover_thrust;self.hold_time=None
 
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         if self.inertial.history is None:
-            self.inertial.update(vehicle.state.imu_increments)
+            self.inertial.update(state.imu_increments)
             ready=self.inertial.acquire(frames)
-            self.signal=dict(phase='LOCALIZING',imu_time=vehicle.state.time,motion_available=False,attitude_available=False,localization=self.inertial.last_result)
+            self.signal=dict(phase='LOCALIZING',imu_time=state.time,motion_available=False,attitude_available=False,localization=self.inertial.last_result)
             if not ready:
                 now=self.inertial.time;dt=0. if self.hold_time is None else min(.05,now-self.hold_time);self.hold_time=now
                 force=float(np.mean([np.linalg.norm(s.acceleration) for s in self.inertial.seed if s.time>=now-.1]))
@@ -99,7 +98,7 @@ class ColdAcquisition:
                 return BodyRates(0.,pitch,0.,self.hold_thrust)
             self.phase=sensors.Phase.ACQUIRING;self.acquire_started=self.began=self.inertial.time;self.shift_displacement=np.zeros(3);self.launch_cleared=True
             for k in self.inertial.history.filter.last_visual:self.used_joint.add((self.inertial.bootstrap_image,'full',k))
-        request=super().update(telemetry,frames,None);self.signal['localization']=self.inertial.last_result;return request
+        request=super().step(state,telemetry,frames,None);self.signal['localization']=self.inertial.last_result;return request
 
 
 class ColdGate(ColdAcquisition,continuous.GateController):pass
@@ -122,10 +121,10 @@ class SetupGate(continuous.GateController):
     def __init__(self,calls,fixture):
         super().__init__(calls);self.fixture=fixture;self.fixture_epoch=None;self.inertial.record=None
 
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         if self.phase is sensors.Phase.SHIFTING and self.launch_cleared and self.inertial.position[2]<-.4:
             self.phase=sensors.Phase.TRACKING;self.began=self.acquire_started=self.inertial.time;self.shift_displacement=np.zeros(3)
-        return super().update(telemetry,frames,None)
+        return super().step(state,telemetry,frames,None)
 
     def drive(self,target):
         if self.fixture_epoch is None:self.fixture_epoch=self.inertial.time
@@ -154,19 +153,19 @@ class Controller(joint.Controller):
     @property
     def localizing(self):return self.cold is not None and self.cold.gate.inertial.history is None
 
-    def update(self,telemetry,frames,race_state):
+    def step(self,state,telemetry,frames,race_state):
         for p in telemetry:
             if p.data.get_type()=='COMMAND_ACK' and p.data.command==400 and p.data.result==0:self.arm_ack=p.received_at
         if self.active:
-            if self.localizing and vehicle.state.time-self.started>6.:raise TimeoutError('Cold map localization exceeded six seconds')
-            return self.cold.update(telemetry,frames,None)
-        command=self.setup.update(telemetry,frames,None)
+            if self.localizing and state.time-self.started>6.:raise TimeoutError('Cold map localization exceeded six seconds')
+            return self.cold.step(state,telemetry,frames,None)
+        command=self.setup.step(state,telemetry,frames,None)
         if command is not None:self.setup.gate.signal['phase']='SETUP'
         if self.cold is None and self.setup.gate.fixture_epoch is not None and self.setup.gate.inertial.time-self.setup.gate.fixture_epoch>=self.fixture['delay_s']:
-            self.cold=ColdController(self.calls);self.started=vehicle.state.time
+            self.cold=ColdController(self.calls);self.started=state.time
             if self.arm_ack is None:raise RuntimeError('Cold handoff needs the public arm acknowledgement')
             self.cold.motor.arm_received_at=self.arm_ack;self.cold.motor.rate_phase=RatePhase.WAITING_FOR_POST_ARM_SAMPLE
-            self.active=True;self.setup=None;return self.cold.update(telemetry,frames,None)
+            self.active=True;self.setup=None;return self.cold.step(state,telemetry,frames,None)
         return command
 
     def sent(self,command,stamp):
