@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from miniflight.position import PositionConfig, track_velocity
 from examples.aigp.racing.pilot import Pilot
-from target.aigp.controllers import ProgramController
+from examples.aigp.controllers import ProgramController
 
 
 # VQ2 sub-20 checkpoint, local linearization of collective about hover.

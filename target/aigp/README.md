@@ -2,8 +2,9 @@
 
 # aigp
 
-Run a controller against the AI-GP simulator. Put your controller in
-`target/aigp/controllers/`. Start with [setup](#setup) for a first VQ1 lap.
+AI-GP supplies telemetry and camera frames and accepts flight commands.
+The [runner and pilots](../../examples/aigp/) drive the simulator.
+Start with [setup](#setup) for a first VQ1 lap.
 
 [Commands](docs/vehicle-api.md) | [VQ1 spec](docs/VQ1-Technical-Specification-00.02.pdf) | [VQ2 spec](docs/VQ2-Technical-Specification-00.03.pdf)
 
@@ -32,7 +33,7 @@ git lfs pull
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[aigp]"
-python -m target.aigp.simulator vq1.r1 --controller r1_body_rates
+python -m examples.aigp vq1.r1 --controller r1_body_rates
 ```
 
 Each simulator archive downloads about 1.6 GB and expands to about 5 GB on
@@ -44,9 +45,9 @@ first use. To try only VQ2, replace `git lfs pull` above with
 Run from the repo root with the virtual environment active.
 
 ```sh
-python -m target.aigp.simulator vq1.r1 --controller r1_gates
-python -m target.aigp.simulator vq1.r1 --controller r1_body_rates
-python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
+python -m examples.aigp vq1.r1 --controller r1_gates
+python -m examples.aigp vq1.r1 --controller r1_body_rates
+python -m examples.aigp vq2.r2 --sim lean --controller vq2
 ```
 
 The VQ2 pilot takes off from the stationary grid and attempts one gate with
@@ -92,12 +93,12 @@ timeout; the runner sends zero thrust and disarms during cleanup.
 Cleanup waits for a newly received disarmed heartbeat. Missing confirmation fails
 an otherwise successful run; an existing flight error is preserved.
 
-Put your code in `target/aigp/controllers/mine.py` and export
+Put your code in `examples/aigp/controllers/mine.py` and export
 `class Controller(BaseController)` with `step(state, telemetry, frames, race_state)`.
-Return a command. See the [small controller example](controllers/README.md).
+Return a command. See the [small controller example](../../examples/aigp/controllers/README.md).
 
 ```sh
-python -m target.aigp.simulator vq1.r1 --controller mine
+python -m examples.aigp vq1.r1 --controller mine
 ```
 
 Each call receives the physical observations in `state`. AIGP events retain
@@ -107,8 +108,8 @@ shutdown. See the [packet formats](docs/wiring.md).
 Or call the runner directly:
 
 ```python
-from target.aigp.simulator import AIGPSimulator
-from target.aigp.controllers.r1_body_rates import Controller
+from examples.aigp.simulator import AIGPSimulator
+from examples.aigp.controllers.r1_body_rates import Controller
 
 sim = AIGPSimulator(Controller, "vq1.r1")
 result = sim.rollout()
@@ -120,7 +121,8 @@ See [examples](../../examples/aigp/) and [recording and probes](../../examples/a
 ## runner details
 
 `native.py` extracts and launches the simulator through Wine. `client.py` handles
-UDP. `simulator.py` runs the controller. Generated files go in `.runtime/`.
+UDP. The [race loop](../../examples/aigp/simulator.py) runs the controller.
+Generated files go in `.runtime/`.
 
 Run one simulator at a time. Ctrl+C stops the controller and the simulator it launched.
 Omit `--controller` to open the simulator alone. Use `--attach --controller zero`

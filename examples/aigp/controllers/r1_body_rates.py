@@ -5,8 +5,8 @@ from enum import Enum, auto
 
 from miniflight import BodyRates
 from miniflight.position import PositionConfig, track_velocity, velocity_target
-from target.aigp.controllers import BaseController
-from target.aigp.controllers.r1_gates import Controller as GatePlanner
+from examples.aigp.controllers import BaseController
+from examples.aigp.controllers.r1_gates import Controller as GatePlanner
 
 
 # Local hover calibration measured on VQ1 build 3391; see docs/body-rates.md.

@@ -24,7 +24,7 @@ print(torque, integral, motors.outputs)
 
 The [control step](miniflight/control.py) reads no clock and performs no I/O.
 Carry the returned integral into the next step. The mixer and gains here are
-specific to VQ1. The [motor demo](target/aigp/controllers/r1_motors.py) uses
+specific to VQ1. The [motor demo](examples/aigp/controllers/r1_motors.py) uses
 this same function to drive four simulated motors.
 
 For the roll request above, the left motors get `0.5135` and the right motors
@@ -37,7 +37,7 @@ Follow the [AI-GP setup](target/aigp/README.md#setup) first. Lean mode launches
 the local simulator without a sign-in. Use a new recording path for each flight.
 
 ```sh
-python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_motors --record /tmp/motors.jsonl
+python -m examples.aigp vq1.r1 --sim lean --controller r1_motors --record /tmp/motors.jsonl
 python -m examples.aigp.process_replay /tmp/motors.jsonl
 ```
 
@@ -72,10 +72,10 @@ velocities are north, east and down in metres and m/s.
 Run one at a time with the same setup.
 
 ```sh
-python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_body_rates
-python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_beautiful
-python -m target.aigp.simulator vq1.r1 --sim lean --controller examples.aigp.velocity_ned
-python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
+python -m examples.aigp vq1.r1 --sim lean --controller r1_body_rates
+python -m examples.aigp vq1.r1 --sim lean --controller r1_beautiful
+python -m examples.aigp vq1.r1 --sim lean --controller examples.aigp.velocity_ned
+python -m examples.aigp vq2.r2 --sim lean --controller vq2
 ```
 
 - `r1_body_rates` delegates rate stabilization and mixing to VQ1.
@@ -83,7 +83,7 @@ python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 - The [velocity program](examples/velocity_ned.py) climbs one metre, flies north for two seconds and brakes.
 - The experimental [VQ2 pilot](examples/aigp/racing/pilot.py) starts with an empty map and uses camera and IMU feedback. The demo fails if the simulator does not credit the first gate.
 
-[Write a controller](target/aigp/controllers/README.md) ·
+[Write a controller](examples/aigp/controllers/README.md) ·
 [Commands](target/aigp/docs/vehicle-api.md) ·
 [Experiments](examples/aigp/experiments/README.md) ·
 [Camera and IMU research](examples/aigp/experiments/camera_imu/README.md) ·

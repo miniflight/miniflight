@@ -6,7 +6,7 @@ from enum import Enum, auto
 from common.math import Vector3D
 from miniflight import Ned, PositionNed
 from target.aigp.client import TrackInfo
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 
 
 def gate_target(position: Vector3D, index: int, centers: tuple[Ned, ...], exit_distance=1.0) -> Vector3D:

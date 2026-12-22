@@ -4,7 +4,7 @@ import math
 from enum import Enum, auto
 
 from miniflight import PositionNed
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 
 
 class HoldPhase(Enum):

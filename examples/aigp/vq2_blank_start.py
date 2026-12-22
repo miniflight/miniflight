@@ -7,7 +7,7 @@ import numpy as np
 
 from miniflight import Ned
 from miniflight.attitude import stationary_rotation
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, aperture_candidates
 
 

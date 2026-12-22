@@ -1,8 +1,8 @@
 """Start the target-independent velocity program after native GO."""
 
 from examples.velocity_ned import Program
-from target.aigp.controllers import ProgramController
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.controllers import ProgramController
+from examples.aigp.simulator import AIGPSimulator
 
 
 class Controller(ProgramController):

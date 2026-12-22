@@ -17,12 +17,12 @@ from pymavlink.dialects.v20 import common as mavlink
 from miniflight import BodyRates
 from examples.aigp.racing.reference import sample_motion, sample_values
 from tools.replay import Calls
-from target.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
-from target.aigp.controllers.r1_motors import Controller as MotorGates
-from target.aigp.controllers import BaseController, load_controller
+from examples.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
+from examples.aigp.controllers.r1_motors import Controller as MotorGates
+from examples.aigp.controllers import BaseController, load_controller
 from examples.aigp.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
 from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, WireRaceReader, sha256
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.simulator import AIGPSimulator
 
 
 CONTROLLERS = ("r1_gates", "r1_body_rates", "r1_beautiful", "r1_motors")

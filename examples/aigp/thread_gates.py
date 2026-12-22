@@ -1,7 +1,7 @@
 """Run the R1 position baseline using the simulator's published course."""
 
-from target.aigp.simulator import AIGPSimulator
-from target.aigp.controllers.r1_gates import Controller
+from examples.aigp.simulator import AIGPSimulator
+from examples.aigp.controllers.r1_gates import Controller
 
 
 if __name__ == "__main__":

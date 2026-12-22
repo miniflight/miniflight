@@ -1,7 +1,7 @@
 # AIGP commands
 
 The arena supplies native arrivals through
-[`BaseController.step(state, telemetry, frames, race_state)`](../controllers/README.md).
+[`BaseController.step(state, telemetry, frames, race_state)`](../../../examples/aigp/controllers/README.md).
 `SimulatorClient.send` encodes the returned command. The runner handles arming
 and disarming.
 
@@ -96,7 +96,7 @@ raw requests; `r1_motors` sends them unchanged. Requests and native output repor
 are recorded separately. No force-to-RPM calibration is implied.
 [`rate_control`](../../../miniflight/control.py) supplies PI rate feedback. It takes
 FRD rate error and elapsed device time, returning torque effort and the next
-integral state. [`r1_motors`](../controllers/r1_motors.py) owns that state and
+integral state. [`r1_motors`](../../../examples/aigp/controllers/r1_motors.py) owns that state and
 calls `motor_control` to combine rate feedback and mixing. Real STM32 sensor/ESC drivers
 remain to be built.
 

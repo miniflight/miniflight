@@ -12,7 +12,7 @@ from miniflight.position import quadratic_resistance
 from tools.profiling import timed,timing_data
 from target.aigp.client import HeartbeatCadence
 from examples.aigp.recording import ProcessClient, RaceReader, RecordedController
-from target.aigp.simulator import AIGPSimulator, ArmPhase
+from examples.aigp.simulator import AIGPSimulator, ArmPhase
 from . import controller as base
 from .crossing import CrossingGuard,predict as crossing_prediction
 

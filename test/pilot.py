@@ -13,11 +13,11 @@ from miniflight import BodyRates, Frame, State
 from miniflight.state import ImuSample
 from examples.aigp.racing.pilot import OPENING, Pilot, crossing_speed
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, K
-from target.aigp.controllers import BaseController, ProgramController
-from target.aigp.controllers.vq2 import CONFIG, Controller
+from examples.aigp.controllers import BaseController, ProgramController
+from examples.aigp.controllers.vq2 import CONFIG, Controller
 from examples.aigp.recording import RecordedController, command_data, recording, replay
 from target.aigp.native import NativeRaceState
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.simulator import AIGPSimulator
 
 
 def stationary(i):

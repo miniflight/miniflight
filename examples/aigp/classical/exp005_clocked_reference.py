@@ -10,7 +10,7 @@ from scipy.optimize import minimize_scalar
 from scipy.spatial.transform import Rotation, Slerp
 
 from miniflight.position import BodyRates, GRAVITY, collective_thrust, quadratic_resistance
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 
 
 def open_plan(source):

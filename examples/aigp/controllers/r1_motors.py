@@ -7,8 +7,8 @@ from pymavlink.dialects.v20 import common as mavlink
 from miniflight import MotorControls, motor_control
 from tools.profiling import timed
 from target.aigp import MOTOR_MIX
-from target.aigp.controllers import BaseController
-from target.aigp.controllers.r1_body_rates import Controller as PositionController
+from examples.aigp.controllers import BaseController
+from examples.aigp.controllers.r1_body_rates import Controller as PositionController
 
 
 class RatePhase(Enum):

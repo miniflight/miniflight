@@ -1,5 +1,5 @@
 from miniflight import BodyRates
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 
 
 class Controller(BaseController):

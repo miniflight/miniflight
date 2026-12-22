@@ -7,7 +7,7 @@ from miniflight.control import BodyRates
 from miniflight.position import acceleration_control,quadratic_resistance
 from tools.profiling import timed
 from examples.aigp.racing.relocalization import locate,bootstrap
-from target.aigp.controllers.r1_motors import RatePhase
+from examples.aigp.controllers.r1_motors import RatePhase
 from . import continuous_control as continuous,gate_filter_live as joint,sensors
 from examples.aigp.racing import vision
 

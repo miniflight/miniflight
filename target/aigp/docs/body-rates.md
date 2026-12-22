@@ -149,7 +149,7 @@ vertical acceleration, 0.35 rad desired tilt, and 0.75 rad/s body-rate magnitude
 Run the gate routine with:
 
 ```sh
-python target/aigp/simulator.py vq1.r1 --controller r1_body_rates
+python -m examples.aigp vq1.r1 --controller r1_body_rates
 ```
 
 `r1_body_rates` reuses the published-gate target policy, holds the initial heading,

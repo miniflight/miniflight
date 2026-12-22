@@ -1,7 +1,8 @@
 # simulator wiring
 
-The entrypoint is [simulator.py](../simulator.py). [client.py](../client.py) owns
-packet receipt and encoding; [native.py](../native.py) owns the executable.
+The [launcher](../../../examples/aigp/__main__.py) selects the pilot for the
+[race loop](../../../examples/aigp/simulator.py). [client.py](../client.py) handles
+packets and [native.py](../native.py) manages the executable.
 The [VQ1 specification](VQ1-Technical-Specification-00.02.pdf),
 sections 3 and 4, defines the physical frames, command messages, timing, and camera
 packet. The [vendor example](reference/PyAIPilotExample-v4/) supplies the race and

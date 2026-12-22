@@ -4,7 +4,7 @@ Write one file in this directory and export `Controller(BaseController)`:
 
 ```python
 from miniflight import BodyRates
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 
 class Controller(BaseController):
     def step(self, state, telemetry, frames, race_state) -> BodyRates | None:
@@ -13,7 +13,7 @@ class Controller(BaseController):
         return BodyRates()
 ```
 
-Run from the repository root with `python -m target.aigp.simulator vq1.r1 --controller mine`.
+Run from the repository root with `python -m examples.aigp vq1.r1 --controller mine`.
 The runner also accepts a module outside this directory, for example
 `--controller examples.aigp.velocity_ned`. It constructs `Controller()` after the
 native heartbeat. Recording and process replay use the same module loader.
@@ -45,7 +45,7 @@ mesh pivot, wxyz quaternion and overall dimensions. `packet.privileged` labels p
 (`ATTITUDE`, `LOCAL_POSITION_NED`, `ODOMETRY`) and course traffic.
 The receiver preserves redacted fields; the controller decides if they are useful.
 `race_state` is the latest `NativeRaceState` snapshot from our
-[Lua instrumentation](../config/race.lua). This additional privileged stream
+[Lua instrumentation](../../../target/aigp/config/race.lua). This additional privileged stream
 reads engine GO, validity, completion and gate index. Its `time_seconds` is game
 race time; `received_at` is Python's file-read time. Each snapshot retains mesh
 bounds centers read once at track load, converted from world centimetres to NED
@@ -77,4 +77,4 @@ estimate for roll, pitch and yaw. Without a reference it follows the next gate
 center. The reference experiment supplies this follower to `r1_motors`.
 VQ2 needs its own perception and estimation when course/pose streams are blocked.
 
-[Setup](../README.md) · [Native wiring](../docs/wiring.md) · [Recording](../../../examples/aigp/experiments/README.md)
+[Setup](../../../target/aigp/README.md) · [Native wiring](../../../target/aigp/docs/wiring.md) · [Recording](../experiments/README.md)

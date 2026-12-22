@@ -186,10 +186,10 @@ controller replay below, not exact replay of the original runtime or reset.
 not change the simulator or controller interface:
 
 ```python
-from target.aigp.controllers.r1_beautiful import Controller
+from examples.aigp.controllers.r1_beautiful import Controller
 from examples.aigp.recording import RecordedClient, RecordedController, recording, replay
 from examples.aigp.flight import r1_signals
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.simulator import AIGPSimulator
 
 with recording("r1.jsonl", {"target": "vq1.r1"}) as record:
     client = RecordedClient(record, camera_port=None)

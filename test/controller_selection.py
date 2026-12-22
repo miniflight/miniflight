@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from miniflight import Attitude, Motion, MotorControls, Ned, State, VelocityNed
 from target.aigp.client import Gate, Packet, TrackInfo
-from target.aigp.controllers import BaseController, load_controller
+from examples.aigp.controllers import BaseController, load_controller
 from target.aigp.native import NativeRaceState
 
 

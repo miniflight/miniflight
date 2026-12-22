@@ -1,7 +1,7 @@
 """Print one native position packet from an already-running simulator."""
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 from target.aigp.client import SimulatorClient
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.simulator import AIGPSimulator
 
 
 class Observe(BaseController):

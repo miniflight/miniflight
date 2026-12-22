@@ -19,7 +19,7 @@ class WireFormat(Enum):
 
 def replay(path, *, client_type=ProcessClient, wrap_controller=None):
     from examples.aigp.flight import flight_controller
-    from target.aigp.simulator import AIGPSimulator
+    from examples.aigp.simulator import AIGPSimulator
     path = Path(path)
     metadata = read_metadata(path)
     if metadata.get("process") not in ("flight", "reset"):
@@ -48,8 +48,9 @@ def replay(path, *, client_type=ProcessClient, wrap_controller=None):
         if reference is not None and sha256(Path(reference["path"])) != reference["sha256"]:
             raise ValueError("recorded reference changed")
         name = metadata["controller"]
-        if name.startswith("target.aigp.experiments."):
-            name = "examples.aigp.experiments." + name.removeprefix("target.aigp.experiments.")
+        # Older traces include the original module name for custom pilots.
+        if name.startswith(("target.aigp.experiments.", "target.aigp.controllers.")):
+            name = "examples." + name.removeprefix("target.")
         make, _, _ = flight_controller(name, None if reference is None else reference["path"],
                                        None if "controller_config" not in metadata else PositionConfig(**metadata["controller_config"]),
                                        metadata.get("trajectory_pid", {}).get("ki", 0.0))

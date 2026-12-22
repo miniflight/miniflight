@@ -10,10 +10,10 @@ from statistics import fmean, median, pstdev
 from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import BodyRates, PositionNed
-from target.aigp.controllers import BaseController
+from examples.aigp.controllers import BaseController
 from examples.aigp.recording import RecordedClient, RecordedController, command_data, read_metadata, recording, replay as replay_controller
 from target.aigp.native import BASE, SHIPPING, sha256
-from target.aigp.simulator import AIGPSimulator
+from examples.aigp.simulator import AIGPSimulator
 from examples.aigp.experiments.yaw_tracking import YawRateFeedback
 
 
@@ -166,7 +166,7 @@ def run(path, commands, duration, hz=50, yaw_feedback=False):
                         for key in ("gain", "max_correction", "max_rate", "settle_time", "step_threshold")}
                        if yaw_feedback else None)
     root = BASE.parents[1]
-    sources = ("target/aigp/simulator.py", "target/aigp/client.py", "target/aigp/native.py",
+    sources = ("examples/aigp/simulator.py", "target/aigp/client.py", "target/aigp/native.py",
                "examples/aigp/recording.py", "miniflight/vehicle.py",
                "miniflight/control.py", "miniflight/state.py", "examples/aigp/experiments/probe.py",
                "examples/aigp/experiments/yaw_tracking.py", "examples/aigp/probe_body_rates.py")
