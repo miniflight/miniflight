@@ -5,8 +5,38 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from miniflight import BodyRates, Ned, Vehicle
+from miniflight import BodyRates, Ned, Vehicle, run
 from target.liftoff.client import SimulatorClient
+
+
+class VehicleLoopTest(unittest.TestCase):
+    def test_an_overrun_waits_one_period_and_an_empty_read_sends_nothing(self):
+        class Clock:
+            now = 0.
+
+            def monotonic(self):
+                return self.now
+
+            def sleep(self, delay):
+                self.now += delay
+
+        clock = Clock()
+        ticks, sent = [], []
+
+        def receive(now):
+            ticks.append(now)
+            if len(ticks) == 3:
+                raise StopIteration
+            return (now,) if len(ticks) == 1 else None
+
+        def update(stamp):
+            clock.sleep(.75)
+            return stamp
+
+        with self.assertRaises(StopIteration):
+            run(receive, update, sent.append, hz=2, clock=clock)
+        self.assertEqual(ticks, [0., 1.25, 1.75])
+        self.assertEqual(sent, [0.])
 
 
 class LiftoffClientTest(unittest.TestCase):

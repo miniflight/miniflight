@@ -14,8 +14,7 @@ import time
 
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import BodyRates, vehicle
-from miniflight.loop import run
+from miniflight import BodyRates, run, vehicle
 from target.aigp.monitor import Monitor
 from target.aigp.controllers import BaseController, get_available_controllers, load_controller, update_controller
 from target.aigp.client import HeartbeatCadence, SimulatorClient

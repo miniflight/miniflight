@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 import cv2
 
-from miniflight import vehicle
-from miniflight.loop import run
+from miniflight import run, vehicle
 from miniflight.state import Frame, ImuClock, ImuIncrement
 from miniflight.position import quadratic_resistance
 from target.profiling import timed,timing_data

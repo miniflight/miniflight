@@ -1,12 +1,29 @@
-from enum import Enum, auto
+"""Read a target, run the flight program, and deliver its commands."""
+
+import math
+import time
 
 from miniflight.control import BodyRates, Command, PositionNed, VelocityNed
 from miniflight.state import Attitude, Frame, Motion, MotorOutputs, Ned, State  # preserve existing imports
 
 
-class Binding(Enum):
-    UNBOUND = auto()
-    BOUND = auto()
+def run(receive, update, send, *, hz=50, clock=time):
+    """Run one update per tick. Skip empty reads and propagate StopIteration to the caller."""
+    if not math.isfinite(hz) or hz <= 0:
+        raise ValueError("control frequency must be finite and positive")
+    period = 1 / hz
+    deadline = clock.monotonic()
+    while True:
+        clock.sleep(max(0, deadline - clock.monotonic()))
+        signals = receive(clock.monotonic())
+        if signals is not None:
+            send(update(*signals))
+
+        # After an overrun, wait a full period instead of sending catch-up commands.
+        deadline += period
+        now = clock.monotonic()
+        if deadline < now:
+            deadline = now + period
 
 
 class Vehicle:
@@ -17,16 +34,12 @@ class Vehicle:
 
     def bind(self, target) -> None:
         """Select the backend once, before running the vehicle program."""
-        if self.binding is Binding.BOUND:
+        if self._target is not None:
             raise RuntimeError("vehicle already has a target")
         self._target = target
 
-    @property
-    def binding(self):
-        return Binding.UNBOUND if self._target is None else Binding.BOUND
-
     def _bound_target(self):
-        if self.binding is Binding.UNBOUND:
+        if self._target is None:
             raise RuntimeError("vehicle has no target")
         return self._target
 
