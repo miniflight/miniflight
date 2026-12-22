@@ -16,7 +16,7 @@ from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import BodyRates
 from examples.aigp.racing.reference import sample_motion, sample_values
-from target.replay import Calls
+from tools.replay import Calls
 from target.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
 from target.aigp.controllers.r1_motors import Controller as MotorGates
 from target.aigp.controllers import BaseController, load_controller

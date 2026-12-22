@@ -13,7 +13,7 @@ import time
 
 from target.diagnostics import write_snapshot
 from miniflight.position import PositionConfig
-from target.replay import Calls
+from tools.replay import Calls
 from target.aigp.client import HeartbeatCadence
 from target.aigp.native import BASE, RacePhase, RaceStateReader, launch, sha256
 from target.aigp.experiments.recording import ProcessClient, RaceReader, RecordedClient, packet_data, read_course, recording

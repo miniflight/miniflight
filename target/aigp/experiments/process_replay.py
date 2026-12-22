@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from miniflight.position import PositionConfig
-from target.replay import Calls
+from tools.replay import Calls
 from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, open_trace, packet_data, read_metadata
 from target.aigp.native import sha256
 

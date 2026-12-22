@@ -9,7 +9,7 @@ import cv2
 from miniflight import run, vehicle
 from miniflight.state import Frame, ImuClock, ImuIncrement
 from miniflight.position import quadratic_resistance
-from target.profiling import timed,timing_data
+from tools.profiling import timed,timing_data
 from target.aigp.client import HeartbeatCadence
 from target.aigp.experiments.recording import ProcessClient, RaceReader, RecordedController
 from target.aigp.simulator import AIGPSimulator, ArmPhase

@@ -59,7 +59,7 @@ class JointGateTest(unittest.TestCase):
     def test_joint_partial_tracking_does_not_require_a_frozen_template_or_depth_inversion(self):
         import cv2
         from unittest.mock import patch
-        from target.replay import Calls
+        from tools.replay import Calls
         from miniflight.state import Frame
         from examples.aigp.experiments.camera_imu import gate_filter_live,sensors
         config=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=(18.,65.),body_resistance_per_m=(.047,)*3)

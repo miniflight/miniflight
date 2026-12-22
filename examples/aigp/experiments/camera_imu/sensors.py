@@ -11,7 +11,7 @@ from common.math import Quaternion
 from miniflight import vehicle
 from miniflight.attitude import gyro_step, stationary_rotation
 from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance
-from target.profiling import timed
+from tools.profiling import timed
 from target.aigp.controllers import BaseController
 from target.aigp.controllers.r1_motors import Controller as Motors
 
