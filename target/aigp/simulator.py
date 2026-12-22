@@ -106,9 +106,9 @@ class AIGPSimulator:
             now = self.clock.monotonic()
             heartbeat = HeartbeatCadence()
             startup_deadline = now + self.startup_timeout
-            finish_deadline = None
+            finish_deadline = feedback = None
             def read_signals(now):
-                nonlocal finish_deadline
+                nonlocal finish_deadline, feedback
                 state = self.vehicle.read(timeout=0)
                 feedback = None if state is None else state.rate_feedback
                 packets = self.client.packets
@@ -145,14 +145,12 @@ class AIGPSimulator:
                     return None
                 if self.phase is RolloutPhase.WAITING_FOR_PEER:
                     return None
-                return (tuple(packet for packet in packets if not isinstance(packet.data, bytes)),
+                return (state, tuple(packet for packet in packets if not isinstance(packet.data, bytes)),
                         tuple(packet.decoded for packet in packets if isinstance(packet.data, bytes) and packet.decoded is not None),
                         None if self.status is None else replace(self.status, control_time=self.clock.monotonic()))
 
             def send_command(command):
                 now = self.clock.monotonic()
-                state = self.vehicle.state
-                feedback = None if state is None else state.rate_feedback
                 checked_at = self.read_race(race_reader.poll())  # A slow controller cannot hide a new invalidation.
                 if self.race_phase is RacePhase.FINISHED:
                     raise StopIteration

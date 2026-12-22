@@ -55,7 +55,7 @@ It finishes after requesting zero velocity and observing a new motion sample
 below 0.1 m/s. The maneuver must complete within eight device seconds.
 It imports no target code.
 Its [AIGP wrapper](examples/aigp/velocity_ned.py) waits for native GO, then passes
-`vehicle.state` to the program:
+the state returned by that tick's read to the program.
 
 ```sh
 python3.11 -m target.aigp.simulator vq1.r1 --controller examples.aigp.velocity_ned

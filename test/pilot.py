@@ -35,6 +35,20 @@ def aperture():
 
 
 class PilotTest(unittest.TestCase):
+    def test_portable_program_uses_the_supplied_state_without_a_bound_vehicle(self):
+        state = stationary(3)
+        race = NativeRaceState(True, True, False, 1., 0, -1., 0.)
+        for record in (False, True):
+            program = Mock()
+            program.update.return_value = BodyRates(thrust=.3)
+            controller = ProgramController(program)
+            if record:
+                controller = RecordedController(lambda: ProgramController(program), Mock())()
+            self.assertIsNone(controller.step(state, (), (), None))
+            program.update.assert_not_called()
+            self.assertEqual(controller.step(state, (), (), race), BodyRates(thrust=.3))
+            self.assertIs(program.update.call_args.args[0], state)
+
     def test_only_declared_gates_require_native_credit(self):
         def rollout(controller, credits, record=False):
             client = Mock(connected=True, packets=(), state=stationary(0))
@@ -60,13 +74,14 @@ class PilotTest(unittest.TestCase):
 
     def test_replay_uses_only_sent_commands(self):
         dropped, sent = BodyRates(thrust=.2), BodyRates(thrust=.3)
-        controller = Mock(spec=BaseController)
-        controller.update.side_effect = [dropped, sent, dropped, sent]
+        controller = BaseController()
+        controller.command_sent = Mock()
+        controller.update = Mock(side_effect=[dropped, sent, dropped, sent])
         path = Path(self.enterContext(TemporaryDirectory())) / "flight.jsonl"
         with recording(path) as record:
             wrapper = RecordedController(lambda: controller, record)()
-            wrapper.update((), (), None)
-            wrapper.update((), (), None)
+            wrapper.step(None, (), (), None)
+            wrapper.step(None, (), (), None)
             record(event="sent", command=command_data(sent))
             wrapper.command_sent(sent)
         controller.command_sent.assert_called_once_with(sent)

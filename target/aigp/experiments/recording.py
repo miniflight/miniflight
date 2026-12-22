@@ -171,7 +171,7 @@ class RecordedController(BaseController):
         self.record(event="init")
         return self
 
-    def update(self, telemetry, frames, race_state) -> Command | None:
+    def step(self, state, telemetry, frames, race_state) -> Command | None:
         if self.phase is not ControllerPhase.READY:
             raise RuntimeError("controller updates outside its lifetime")
         row = dict(event="update", telemetry=[dict(received_at=packet.received_at,
@@ -179,7 +179,7 @@ class RecordedController(BaseController):
                    frames=[frame_data(frame, self.frames) for frame in frames],
                    native_race=None if race_state is None else asdict(race_state))
         try:
-            command = self.controller.update(telemetry, frames, race_state)
+            command = self.controller.step(state, telemetry, frames, race_state)
         except BaseException as error:
             self.phase = ControllerPhase.TERMINAL
             self.record(**row, error={"type": type(error).__name__, "message": str(error)})
@@ -388,10 +388,10 @@ def replay(create, path, signals=None):
             frames = tuple(frame for data in row["frames"] if (frame := read_frame(data)) is not None)
             if frames:
                 client._camera.latest = frames[-1]
-            vehicle.read(timeout=0)
+            state = vehicle.read(timeout=0)
             try:
                 race = row["native_race"]
-                command = update_controller(controller, telemetry, frames, None if race is None else NativeRaceState(**race))
+                command = update_controller(controller, state, telemetry, frames, None if race is None else NativeRaceState(**race))
             except BaseException as error:
                 phase = ControllerPhase.TERMINAL
                 actual = {"error": {"type": type(error).__name__, "message": str(error)}}

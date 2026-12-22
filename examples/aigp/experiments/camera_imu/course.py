@@ -299,7 +299,7 @@ def execute(calls,record,path,reader=None,client=None,controller_factory=None):
         frames=tuple(p.decoded for p in client.packets if isinstance(p.decoded,Frame))
         gate=controller.controller.gate
         frames=gaps.select(frames,state.time,gate.signal.get('phase')=='TRACKING' and gate.signal.get('joint_posterior') is not None)
-        return telemetry,frames,None
+        return state,telemetry,frames,None
     def send(command):
         nonlocal armed_at
         if command is None:
@@ -316,7 +316,7 @@ def execute(calls,record,path,reader=None,client=None,controller_factory=None):
             record(event='own_command_epoch',time=stamp)
         record(event='profile',scope='motor_send',stages={'motor_send':timing_data(client.timing)['motor_send']})
     try:
-        run(read_signals,controller.update,send,hz=50.,clock=calls)
+        run(read_signals,controller.step,send,hz=50.,clock=calls)
     except StopIteration as exception:
         reason=reason or str(exception) or 'estimated course complete'
     except Exception as exception:

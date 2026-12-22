@@ -3,7 +3,7 @@ import importlib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from miniflight import Command, Frame, Ned, State, vehicle
+from miniflight import Command, Frame, Ned, State
 
 if TYPE_CHECKING:
     from target.aigp.client import Packet
@@ -23,6 +23,10 @@ class Gate:
 
 class BaseController:
     command_sent = None  # Optional callback for programs that predict motion from sent commands.
+
+    def step(self, state, telemetry, frames, race_state):
+        """Keep the three-argument update API for controllers that consume raw AI-GP events."""
+        return self.update(telemetry, frames, race_state)
 
     def update(self, telemetry: tuple["Packet", ...], frames: tuple[Frame, ...],
                race_state: "NativeRaceState | None") -> Command | None:
@@ -51,10 +55,9 @@ class ProgramController(BaseController):
     def observations(self, state: State) -> State:
         return state
 
-    def update(self, telemetry, frames, race_state) -> Command | None:
+    def step(self, state: State | None, telemetry, frames, race_state) -> Command | None:
         if race_state is None or not race_state.started or race_state.completed:
             return None
-        state = vehicle.state
         if state is None or state.rate_feedback is None:
             return None
         return self.program.update(self.observations(state))
@@ -81,7 +84,7 @@ def load_controller(name):
     return controller
 
 
-def update_controller(controller, telemetry, frames, race_state):
+def update_controller(controller, state, telemetry, frames, race_state):
     if any(packet.data.get_type() == "COLLISION" for packet in telemetry):
         raise RuntimeError("native collision")
-    return controller.update(telemetry, frames, race_state)
+    return controller.step(state, telemetry, frames, race_state)

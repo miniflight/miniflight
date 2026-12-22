@@ -18,9 +18,13 @@ The runner also accepts a module outside this directory, for example
 `--controller examples.aigp.velocity_ned`. It constructs `Controller()` after the
 native heartbeat. Recording and process replay use the same module loader.
 
-The runner calls `vehicle.read()` once per tick. Read `vehicle.state` in the
-controller: the target supplies accepted IMU, motion, attitude, motor feedback
-and the latest frame. Motion uses NED; angular observations use FRD. Each sample
+The runner calls `vehicle.read()` once per tick. A portable program implements
+`update(state)`. Its `ProgramController` adapter receives that tick's state in
+`step(state, telemetry, frames, race_state)` and selects the observations
+available to the program. Raw AI-GP controllers keep their three-argument
+`update` and can read `vehicle.state`.
+
+Motion uses NED and angular observations use FRD. Each sample
 retains its own timestamp. Motor channels and image pixels retain reported values.
 Unavailable samples are `None`; `state.time` and `state.dt` belong to the IMU.
 Keep controller history, such as integrals; do not keep another sensor cache.
