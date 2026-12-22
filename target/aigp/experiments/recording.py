@@ -14,10 +14,10 @@ import cv2
 import numpy as np
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import Frame, vehicle
+from miniflight import Command, Frame, vehicle
 from target.profiling import timing_data
 from target.aigp.client import ConnectionPhase, Packet, SimulatorClient
-from target.aigp.controllers import BaseController, CommandT, update_controller
+from target.aigp.controllers import BaseController, update_controller
 from target.aigp.native import TARGETS, NativeRaceState, launch
 
 
@@ -152,7 +152,7 @@ class ControllerPhase(Enum):
     TERMINAL = auto()
 
 
-class RecordedController(BaseController[CommandT]):
+class RecordedController(BaseController):
     def __init__(self, create, record, frames=False, signals=None):
         self.create, self.record, self.frames = create, record, frames
         self.signals = signals
@@ -169,7 +169,7 @@ class RecordedController(BaseController[CommandT]):
         self.record(event="init")
         return self
 
-    def update(self, telemetry, frames, race_state) -> CommandT | None:
+    def update(self, telemetry, frames, race_state) -> Command | None:
         if self.phase is not ControllerPhase.READY:
             raise RuntimeError("controller updates outside its lifetime")
         row = dict(event="update", telemetry=[dict(received_at=packet.received_at,

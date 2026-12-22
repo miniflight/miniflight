@@ -25,7 +25,7 @@ class ReferencePhase(Enum):
     FOLLOWING = auto()
 
 
-class Controller(BaseController[BodyRates]):
+class Controller(BaseController):
     targets = ("vq1.r1",)
 
     def __init__(self, kp=2.0, ki=0.0, kd=2.0, exit_distance=1.0, config=CONFIG, reference=None, rate_reference=None):

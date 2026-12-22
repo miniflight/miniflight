@@ -1,16 +1,13 @@
 from dataclasses import dataclass
 import importlib
 from pathlib import Path
-from typing import Generic, TypeVar, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from miniflight import Command, Frame, Ned, State, vehicle
 
 if TYPE_CHECKING:
     from target.aigp.client import Packet
     from target.aigp.native import NativeRaceState
-
-
-CommandT = TypeVar("CommandT", bound=Command, covariant=True)
 
 
 @dataclass(frozen=True)
@@ -24,9 +21,9 @@ class Gate:
     height: float  # reported overall height in metres
 
 
-class BaseController(Generic[CommandT]):
+class BaseController:
     def update(self, telemetry: tuple["Packet", ...], frames: tuple[Frame, ...],
-               race_state: "NativeRaceState | None") -> CommandT | None:
+               race_state: "NativeRaceState | None") -> Command | None:
         """Read vehicle.state and return a command; AIGP events remain available.
 
         telemetry retains ordered MAVLink packets, full fields and source clocks.
@@ -42,7 +39,7 @@ class BaseController(Generic[CommandT]):
         raise NotImplementedError
 
 
-class ProgramController(BaseController[CommandT]):
+class ProgramController(BaseController):
     """Adapt a portable update(state) program to the AI-GP race lifecycle."""
 
     def __init__(self, program):
@@ -51,7 +48,7 @@ class ProgramController(BaseController[CommandT]):
     def observations(self, state: State) -> State:
         return state
 
-    def update(self, telemetry, frames, race_state) -> CommandT | None:
+    def update(self, telemetry, frames, race_state) -> Command | None:
         if race_state is None or not race_state.started or race_state.completed:
             return None
         state = vehicle.state

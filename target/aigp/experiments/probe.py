@@ -30,7 +30,7 @@ class ProbePhase(StrEnum):
     DONE = "done"
 
 
-class Probe(BaseController[BodyRates | PositionNed]):
+class Probe(BaseController):
     targets = ("vq1.r1",)
 
     def __init__(self, commands, duration=.6):
@@ -110,14 +110,14 @@ class Probe(BaseController[BodyRates | PositionNed]):
         return self.target
 
 
-class TrackedProbe(BaseController[BodyRates | PositionNed]):
+class TrackedProbe(BaseController):
     targets = Probe.targets
 
     def __init__(self, probe, record=None, feedback_config=None):
         self.probe, self.record = probe, record
         self.feedback = YawRateFeedback(**(feedback_config or {}))
 
-    def update(self, telemetry, frames, race_state):
+    def update(self, telemetry, frames, race_state) -> BodyRates | PositionNed | None:
         requested = self.probe.update(telemetry, frames, race_state)
         if self.record is not None:
             self.record(event="requested", command=command_data(requested))

@@ -61,7 +61,7 @@ class GateFollower:
         return self.target
 
 
-class Controller(BaseController[PositionNed]):
+class Controller(BaseController):
     targets = ("vq1.r1",)
 
     def __init__(self):

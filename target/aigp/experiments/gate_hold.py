@@ -15,7 +15,7 @@ class HoldPhase(Enum):
     COMPLETE = auto()
 
 
-class Controller(BaseController[PositionNed]):
+class Controller(BaseController):
     targets = ("vq1.r1",)
     offset = (2, 0, 2*math.tan(math.radians(20)))
     max_speed = .001
@@ -29,7 +29,7 @@ class Controller(BaseController[PositionNed]):
         self.phase = HoldPhase.STAGING
         self.started, self.steady = stamp, None
 
-    def update(self, telemetry, frames, race_state):
+    def update(self, telemetry, frames, race_state) -> PositionNed | None:
         if self.phase is HoldPhase.COMPLETE:
             raise StopIteration
         state = vehicle.state

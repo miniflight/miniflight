@@ -158,8 +158,8 @@ Its `target_position` and `target_yaw` are the desired position and heading;
 current observations remain in `state`. It sends the numerical position
 controller's output directly, without the separate yaw-rate probe correction.
 The existing runner handles missing observations, native GO/finish, and cleanup.
-`BaseController[BodyRates]` declares its output type; deliberately mixed routines
-can declare a union. The target still validates every actual returned command.
+Declare the output on `update`, for example `-> BodyRates | None`.
+The target validates each command before sending it.
 
 Native validation on build 3391 used the same executable hash stated above and
 the 50 Hz runner with a 0.3 s observation timeout:

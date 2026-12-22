@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 
-from miniflight import BodyRates
 from miniflight.position import PositionConfig, track_velocity
 from racing.pilot import Pilot
 from target.aigp.controllers import ProgramController
@@ -18,7 +17,7 @@ CONFIG = PositionConfig(hover_thrust=HOVER, thrust_acceleration=SLOPE,
                         max_acceleration=4., max_tilt=.6, max_rate=3.)
 
 
-class Controller(ProgramController[BodyRates]):
+class Controller(ProgramController):
     targets = ("vq2.r2",)
 
     def __init__(self, *, prior=None, gates=1, track=track_velocity):

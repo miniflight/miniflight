@@ -19,7 +19,7 @@ class RatePhase(Enum):
     INTEGRATING = auto()
 
 
-class Controller(BaseController[MotorControls]):
+class Controller(BaseController):
     targets = ("vq1.r1",)
 
     def __init__(self, kp=(.025, .025, .03125), ki=(.1, .1, .125), position=None):

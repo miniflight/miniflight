@@ -18,7 +18,7 @@ class HeadingPhase(Enum):
     HOLDING = auto()
 
 
-class Controller(BaseController[BodyRates]):
+class Controller(BaseController):
     targets = ("vq1.r1",)
 
     def __init__(self, config: PositionConfig = CONFIG, *, track=track_velocity):

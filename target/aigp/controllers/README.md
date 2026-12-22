@@ -6,8 +6,8 @@ Write one file in this directory and export `Controller(BaseController)`:
 from miniflight import BodyRates, vehicle
 from target.aigp.controllers import BaseController
 
-class Controller(BaseController[BodyRates]):
-    def update(self, telemetry, frames, race_state):
+class Controller(BaseController):
+    def update(self, telemetry, frames, race_state) -> BodyRates | None:
         if vehicle.state is None or vehicle.state.gyro is None:
             return None
         return BodyRates()
