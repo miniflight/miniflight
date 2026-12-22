@@ -15,7 +15,7 @@ from examples.aigp.racing.pilot import OPENING, Pilot, crossing_speed
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, K
 from target.aigp.controllers import BaseController, ProgramController
 from target.aigp.controllers.vq2 import CONFIG, Controller
-from target.aigp.experiments.recording import RecordedController, command_data, recording, replay
+from examples.aigp.recording import RecordedController, command_data, recording, replay
 from target.aigp.native import NativeRaceState
 from target.aigp.simulator import AIGPSimulator
 

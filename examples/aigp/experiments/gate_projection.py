@@ -12,7 +12,7 @@ import numpy as np
 
 from common.math import Quaternion
 from miniflight import Frame
-from target.aigp.experiments.recording import ReplayClient, read_metadata
+from examples.aigp.recording import ReplayClient, read_metadata
 from target.aigp.native import sha256
 
 

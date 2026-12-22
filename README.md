@@ -38,7 +38,7 @@ the local simulator without a sign-in. Use a new recording path for each flight.
 
 ```sh
 python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_motors --record /tmp/motors.jsonl
-python -m target.aigp.experiments.process_replay /tmp/motors.jsonl
+python -m examples.aigp.process_replay /tmp/motors.jsonl
 ```
 
 VQ1 supplies pose and gate locations to the example pilot. MiniFlight takes
@@ -85,6 +85,6 @@ python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 
 [Write a controller](target/aigp/controllers/README.md) ·
 [Commands](target/aigp/docs/vehicle-api.md) ·
-[Experiments](target/aigp/experiments/README.md) ·
+[Experiments](examples/aigp/experiments/README.md) ·
 [Camera and IMU research](examples/aigp/experiments/camera_imu/README.md) ·
 [Racing model](controller.md)

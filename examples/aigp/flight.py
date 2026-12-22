@@ -20,8 +20,7 @@ from tools.replay import Calls
 from target.aigp.controllers.r1_beautiful import CONFIG, Controller as PIDGates
 from target.aigp.controllers.r1_motors import Controller as MotorGates
 from target.aigp.controllers import BaseController, load_controller
-from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
-from target.aigp.experiments.r1_signals import motor_signals, r1_signals
+from examples.aigp.recording import Launcher, ProcessClient, RaceReader, RecordedController, command_data, open_trace, recording
 from target.aigp.native import BASE, SHIPPING, TARGETS, RaceStateReader, WireRaceReader, sha256
 from target.aigp.simulator import AIGPSimulator
 
@@ -32,6 +31,31 @@ ROOT = BASE.parents[1]
 
 def controller_sources(controller):
     return sorted({Path(inspect.getfile(base)) for base in controller.__mro__ if issubclass(base, BaseController)})
+
+
+def r1_signals(controller):
+    if controller.requested_acceleration is None:
+        return None
+    return dict(reference_time_s=controller.reference_time,
+                position_ref_ned_m=controller.target.v.tolist(),
+                velocity_ref_ned_m_s=controller.target_velocity.v.tolist(),
+                acceleration_ref_ned_m_s2=controller.target_acceleration.v.tolist(),
+                acceleration_request_ned_m_s2=list(controller.requested_acceleration),
+                attitude_used_rad=list(controller.angles),
+                heading_anchor_rad=controller.target_yaw,
+                tilt_time_s=controller.attitude_estimate.time,
+                tilt_rotation_wxyz=controller.attitude_estimate.rotation.q.tolist())
+
+
+def motor_signals(controller):
+    return dict(imu_time_s=controller.imu_time,
+                rate_time_s=controller.time,
+                integral_dt_s=controller.integral_dt,
+                rate_ref_frd_rad_s=list(controller.rate_request),
+                gyro_frd_rad_s=list(controller.gyro),
+                torque_request_frd=list(controller.torque),
+                integral_effort_frd=list(controller.integral),
+                motor_request=list(controller.motor_request))
 
 
 def flight_controller(name, reference=None, position_config=None, integral_gain=0.0):
@@ -190,7 +214,7 @@ def main():
     signal.alarm(210)
     try:
         run(args.controller, trace, args.camera, args.record_frames, reference=args.reference, offscreen=args.offscreen, finish_before=args.finish_before)
-        from target.aigp.experiments.process_replay import replay
+        from examples.aigp.process_replay import replay
         print(json.dumps(replay(trace)), flush=True)
     finally:
         signal.alarm(0)

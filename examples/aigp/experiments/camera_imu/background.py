@@ -14,7 +14,7 @@ from common.math import Quaternion
 from miniflight.attitude import gyro_step
 from examples.aigp.racing.geometry import landmark_covariance, map_pose, triangulate_views
 from examples.aigp.racing import vision
-from target.aigp.experiments.patch_track import seeds, track
+from examples.aigp.experiments.patch_track import seeds, track
 
 ROOT = Path(sys.argv[1]).resolve()
 CUT = 59

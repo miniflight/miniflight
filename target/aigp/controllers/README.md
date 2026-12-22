@@ -77,4 +77,4 @@ estimate for roll, pitch and yaw. Without a reference it follows the next gate
 center. The reference experiment supplies this follower to `r1_motors`.
 VQ2 needs its own perception and estimation when course/pose streams are blocked.
 
-[Setup](../README.md) · [Native wiring](../docs/wiring.md) · [Recording](../experiments/README.md)
+[Setup](../README.md) · [Native wiring](../docs/wiring.md) · [Recording](../../../examples/aigp/experiments/README.md)

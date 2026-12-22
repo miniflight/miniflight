@@ -316,7 +316,7 @@ def main(argv=None):
     signal.signal(signal.SIGHUP, stop)
     try:
         if args.record:
-            from target.aigp.experiments.flight import rollout
+            from examples.aigp.flight import rollout
             print(f"Recording: {args.record}", flush=True)
             rollout(args.controller, args.record, target=args.target or "vq1.r1", hz=hz, timeout=1,
                     controller_type=load_controller(args.controller),

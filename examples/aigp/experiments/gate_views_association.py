@@ -1,4 +1,4 @@
-from target.aigp.experiments.gate_views import Controller as Views
+from examples.aigp.experiments.gate_views import Controller as Views
 
 
 class Controller(Views):

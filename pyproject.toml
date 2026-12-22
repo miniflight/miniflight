@@ -27,8 +27,9 @@ examples = [
     "gymnasium",
 ]
 [tool.setuptools.packages.find]
-include = ["miniflight*", "common*", "config.betaflight", "target*", "tools", "examples.aigp", "examples.aigp.racing", "examples.openvins"]
+include = ["miniflight*", "common*", "config.betaflight", "target*", "tools", "examples", "examples.aigp*", "examples.openvins"]
 namespaces = false
 
 [tool.setuptools.package-data]
-"target.aigp.experiments" = ["pitwall.html"]
+"examples.aigp.experiments" = ["pitwall.html"]
+"examples.aigp.experiments.camera_imu" = ["*.model.json"]

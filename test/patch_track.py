@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from target.aigp.experiments.patch_track import seeds, track, Tracker
+from examples.aigp.experiments.patch_track import seeds, track, Tracker
 
 
 class PatchTest(unittest.TestCase):

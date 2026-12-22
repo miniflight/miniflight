@@ -40,7 +40,7 @@ were not instrumented. No simulator binary, physics, or PID settings were change
 
 ## Experimental rate correction
 
-`target/aigp/experiments/yaw_tracking.py` supplies `YawRateFeedback`, selected
+`examples/aigp/experiments/yaw_tracking.py` supplies `YawRateFeedback`, selected
 by the rate probe's `--yaw-feedback` option. It learns a bounded yaw correction
 from the difference between the requested rate and the measured gyro rate.
 It contains no fixed inverse-gain multiplier and does not modify roll, pitch,

@@ -9,7 +9,7 @@ import time
 
 from common.io import JsonLines
 from examples.aigp.monitor import chart_data, write_snapshot
-from target.aigp.experiments.diagnostics import Observe, snapshot
+from examples.aigp.experiments.diagnostics import Observe, snapshot
 
 
 class WatchPhase(Enum):

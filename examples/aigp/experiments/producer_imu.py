@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 from miniflight.state import ImuClock, ImuIncrement
-from target.aigp.experiments.recording import ProcessClient
+from examples.aigp.recording import ProcessClient
 
 
 class ProducerImuClient(ProcessClient):

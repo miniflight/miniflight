@@ -16,7 +16,7 @@ from miniflight.position import PositionConfig
 from tools.replay import Calls
 from target.aigp.client import HeartbeatCadence
 from target.aigp.native import BASE, RacePhase, RaceStateReader, launch, sha256
-from target.aigp.experiments.recording import ProcessClient, RaceReader, RecordedClient, packet_data, read_course, recording
+from examples.aigp.recording import ProcessClient, RaceReader, RecordedClient, packet_data, read_course, recording
 
 
 class ResetPhase(Enum):
@@ -98,8 +98,8 @@ def fresh_race(reader, record, timeout=120, course_packets=(), client=None, cloc
 
 
 def main():
-    from target.aigp.experiments.flight import run, stop
-    from target.aigp.experiments.process_replay import replay
+    from examples.aigp.flight import run, stop
+    from examples.aigp.process_replay import replay
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--output", type=Path)

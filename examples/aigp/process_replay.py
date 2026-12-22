@@ -8,7 +8,7 @@ from pathlib import Path
 
 from miniflight.position import PositionConfig
 from tools.replay import Calls
-from target.aigp.experiments.recording import Launcher, ProcessClient, RaceReader, open_trace, packet_data, read_metadata
+from examples.aigp.recording import Launcher, ProcessClient, RaceReader, open_trace, packet_data, read_metadata
 from target.aigp.native import sha256
 
 
@@ -18,8 +18,7 @@ class WireFormat(Enum):
 
 
 def replay(path, *, client_type=ProcessClient, wrap_controller=None):
-    from target.aigp.experiments.flight import flight_controller
-    from target.aigp.experiments.repeat import fresh_race
+    from examples.aigp.flight import flight_controller
     from target.aigp.simulator import AIGPSimulator
     path = Path(path)
     metadata = read_metadata(path)
@@ -48,7 +47,10 @@ def replay(path, *, client_type=ProcessClient, wrap_controller=None):
         reference = metadata["reference"]
         if reference is not None and sha256(Path(reference["path"])) != reference["sha256"]:
             raise ValueError("recorded reference changed")
-        make, _, _ = flight_controller(metadata["controller"], None if reference is None else reference["path"],
+        name = metadata["controller"]
+        if name.startswith("target.aigp.experiments."):
+            name = "examples.aigp.experiments." + name.removeprefix("target.aigp.experiments.")
+        make, _, _ = flight_controller(name, None if reference is None else reference["path"],
                                        None if "controller_config" not in metadata else PositionConfig(**metadata["controller_config"]),
                                        metadata.get("trajectory_pid", {}).get("ki", 0.0))
         if wrap_controller is not None:
@@ -61,6 +63,7 @@ def replay(path, *, client_type=ProcessClient, wrap_controller=None):
                                   imu_loss_timeout=metadata.get("imu_loss_timeout_s"))
         execute = lambda: simulator.rollout(attach=metadata.get("attach", True), simulator_args=metadata.get("simulator_args", ()))
     else:
+        from examples.aigp.experiments.repeat import fresh_race
         reset, course = None, tuple(client.receive(packet) for packet in metadata["course"])
         def execute():
             nonlocal reset, course

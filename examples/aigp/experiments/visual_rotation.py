@@ -11,7 +11,7 @@ import numpy as np
 from common.math import Quaternion
 from miniflight import Frame, vehicle
 from examples.aigp.racing.geometry import rotation_between_bearings
-from target.aigp.experiments.recording import ReplayClient
+from examples.aigp.recording import ReplayClient
 
 
 CAMERA = np.array(((320., 0, 320), (0, 320, 180), (0, 0, 1)))

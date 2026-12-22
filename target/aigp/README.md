@@ -115,7 +115,7 @@ result = sim.rollout()
 ```
 
 Create a new `AIGPSimulator` for each run.
-See [examples](../../examples/aigp/) and [recording and probes](experiments/README.md).
+See [examples](../../examples/aigp/) and [recording and probes](../../examples/aigp/experiments/README.md).
 
 ## runner details
 

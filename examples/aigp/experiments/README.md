@@ -1,9 +1,9 @@
 # AIGP experiments
 
-These tools are optional. The simulator loads recording tools when `--record` is
-requested; gate controllers do not import them.
+Research scripts live here. The [flight recorder](../flight.py) and
+[process replay](../process_replay.py) also work without an experiment.
 
-The [camera/IMU experiment](../../../examples/aigp/experiments/camera_imu/README.md) builds its pinned VQ1 sensor
+The [camera/IMU experiment](camera_imu/README.md) builds its pinned VQ1 sensor
 probes, flies two gates continuously, and records exact process replay and
 native scoring.
 
@@ -54,7 +54,7 @@ python -m test.aigp_regression r1_motors --reference test/fixtures/vq1_r1_lift_3
 ```
 
 Omit `--offscreen` to watch the native window. `--camera` also saves its final
-image. The optional `planning` extra supports `python -m target.aigp.experiments.plan_motion`;
+image. The optional `planning` extra supports `python -m examples.aigp.experiments.plan_motion`;
 this planner still fixes gate centers and crossing fractions and minimizes absolute jerk.
 
 `plan_race` uses SLSQP to minimize finish time with free crossing points and phase
@@ -106,8 +106,8 @@ position, velocity and acceleration use NED metres and seconds.
 Start the repeat runner, observer, and local browser server in separate terminals:
 
 ```sh
-python -m target.aigp.experiments.repeat test/fixtures/vq1_r1_sub10.npz --config test/fixtures/vq1_r1_sub10.config.json --output target/aigp/.runtime/experiments/pitwall --count 10 --finish-before 10 --render
-python -m target.aigp.experiments.pitwall target/aigp/.runtime/experiments/pitwall/current.json target/aigp/.runtime/experiments/pitwall/view --current
+python -m examples.aigp.experiments.repeat test/fixtures/vq1_r1_sub10.npz --config test/fixtures/vq1_r1_sub10.config.json --output target/aigp/.runtime/experiments/pitwall --count 10 --finish-before 10 --render
+python -m examples.aigp.experiments.pitwall target/aigp/.runtime/experiments/pitwall/current.json target/aigp/.runtime/experiments/pitwall/view --current
 python -m http.server 8765 --bind 127.0.0.1 --directory target/aigp/.runtime/experiments/pitwall/view
 ```
 
@@ -132,7 +132,7 @@ python -m examples.aigp.probe_body_rates replay trace.jsonl
 `yaw_tracking.py` contains the bounded integral correction used by the rate
 probe's `--yaw-feedback` experiment. It owns the accumulated correction,
 previous request, and settling timer. The gate routines do not use this extra
-rate loop. See [yaw tracking](../docs/yaw-tracking.md) for measurements and limits.
+rate loop. See [yaw tracking](../../../target/aigp/docs/yaw-tracking.md) for measurements and limits.
 
 ## recording and replay
 
@@ -144,7 +144,7 @@ provide a paired pose boot timestamp or establish camera exposure time.
 Project privileged VQ1 R1 gate openings onto a camera-enabled process recording:
 
 ```sh
-python -m target.aigp.experiments.gate_projection flight.jsonl test/fixtures/vq1_track.json projection.mp4
+python -m examples.aigp.experiments.gate_projection flight.jsonl test/fixtures/vq1_track.json projection.mp4
 ```
 
 Requires `ffmpeg`. The video compares raw images with projected openings using
@@ -159,7 +159,7 @@ not a detector or a pixel-error score.
 The repeat runner records and replays each reset and attached flight, including
 failed attempts. `tools.replay.Calls` checks external call order, arguments,
 results and errors, and supplies the recorded clock. AIGP packet codecs and race
-observations stay in `target/aigp/experiments/process_replay.py`.
+observations stay in `examples/aigp/process_replay.py`.
 
 Replay executes the existing `fresh_race()` and `AIGPSimulator.rollout()` functions.
 The flight still uses `Vehicle.read()` to construct observations and
@@ -168,7 +168,7 @@ disconnect and terminal outcomes. Camera input retains the native JPEG datagrams
 No sockets are opened and no simulator is launched during replay:
 
 ```sh
-python -m target.aigp.experiments.process_replay path/to/trial-00001.reset.jsonl.gz path/to/trial-00001.jsonl
+python -m examples.aigp.process_replay path/to/trial-00001.reset.jsonl.gz path/to/trial-00001.jsonl
 ```
 
 Commands are compared at the Target interface and, when `outgoing` records exist,
@@ -187,8 +187,8 @@ not change the simulator or controller interface:
 
 ```python
 from target.aigp.controllers.r1_beautiful import Controller
-from target.aigp.experiments.recording import RecordedClient, RecordedController, recording, replay
-from target.aigp.experiments.r1_signals import r1_signals
+from examples.aigp.recording import RecordedClient, RecordedController, recording, replay
+from examples.aigp.flight import r1_signals
 from target.aigp.simulator import AIGPSimulator
 
 with recording("r1.jsonl", {"target": "vq1.r1"}) as record:

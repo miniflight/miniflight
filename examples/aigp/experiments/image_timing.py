@@ -3,8 +3,8 @@
 from enum import Enum, auto
 
 from miniflight import BodyRates
-from target.aigp.experiments.gate_hold import Controller as GateHold
-from target.aigp.experiments.probe import Probe
+from examples.aigp.experiments.gate_hold import Controller as GateHold
+from examples.aigp.experiments.probe import Probe
 
 
 class TimingPhase(Enum):

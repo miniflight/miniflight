@@ -67,7 +67,7 @@ The rate probe therefore explicitly sends zero body rates, at the same collectiv
 thrust, before returning to position mode. Zero rates stop rotation; position
 control subsequently levels the vehicle and removes translation.
 
-The optional `target.aigp.experiments.recording` wrapper records every controller input, including
+The optional `examples.aigp.recording` wrapper records every controller input, including
 gate geometry, and returned command. Separate `sent` records
 identify commands actually sent through the client. The log also contains arm
 requests, received heartbeats/acknowledgements/collisions, source-file hashes,

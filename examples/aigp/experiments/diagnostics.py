@@ -3,7 +3,7 @@
 import math
 from enum import Enum, auto
 from examples.aigp.monitor import chart_data
-from target.aigp.experiments.recording import ReplayClient
+from examples.aigp.recording import ReplayClient
 
 
 PANELS = (

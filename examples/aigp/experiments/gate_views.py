@@ -1,6 +1,6 @@
 """Stationary training views of gate one through the existing position hold."""
 
-from target.aigp.experiments.gate_hold import Controller as GateHold
+from examples.aigp.experiments.gate_hold import Controller as GateHold
 
 
 class Controller(GateHold):

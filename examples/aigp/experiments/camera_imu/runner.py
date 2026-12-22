@@ -18,7 +18,7 @@ from examples.aigp import racing
 from tools.replay import Calls
 from target.aigp import native
 from target.aigp.client import HeartbeatCadence
-from target.aigp.experiments.recording import ProcessClient, recording
+from examples.aigp.recording import ProcessClient, recording
 
 from .controller import ALLOWED, SETTINGS
 from .course import WireClient, execute
