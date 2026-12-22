@@ -7,7 +7,7 @@ from pathlib import Path
 import socket
 import subprocess
 
-from target.native import stop_process
+from tools.sim import stop_process
 
 
 RUNTIME = Path(__file__).resolve().parent / ".runtime" / "Liftoff"

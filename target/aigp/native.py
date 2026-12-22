@@ -18,7 +18,7 @@ import time
 
 from miniflight import Ned
 from target.diagnostics import JsonLines, ReaderPhase
-from target.native import stop_process as _stop_process
+from tools.sim import stop_process as _stop_process
 
 
 BASE = Path(__file__).resolve().parent
