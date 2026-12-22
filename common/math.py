@@ -1,8 +1,10 @@
-import numpy as np
+from array import array
 import math
+
 
 class Vector3D:
     def __init__(self, x=0, y=0, z=0):
+        import numpy as np
         self.v = np.array([x, y, z], dtype=float)
 
     def __add__(self, other):
@@ -41,13 +43,14 @@ class Vector3D:
 
     def dot(self, other):
         """Return scalar dot‐product between two vectors."""
-        return float(np.dot(self.v, other.v))
+        return float(self.v.dot(other.v))
 
     def cross(self, other):
+        import numpy as np
         return Vector3D(*np.cross(self.v, other.v))
 
     def magnitude(self):
-        return np.linalg.norm(self.v)
+        return math.hypot(*self.v)
 
     def apply_rotation(self, quaternion):
         # Rotates this vector by the given quaternion
@@ -61,7 +64,7 @@ class Vector3D:
 
 class Quaternion:
     def __init__(self, w=1.0, x=0.0, y=0.0, z=0.0):
-        self.q = np.array([w, x, y, z], dtype=float)
+        self.q = array("d", (w, x, y, z))
 
     def __add__(self, other):
         if isinstance(other, Quaternion):
@@ -95,19 +98,16 @@ class Quaternion:
         # Roll (x-axis rotation)
         sinr_cosp = 2 * (w * x + y * z)
         cosr_cosp = 1 - 2 * (x * x + y * y)
-        roll = np.arctan2(sinr_cosp, cosr_cosp)
+        roll = math.atan2(sinr_cosp, cosr_cosp)
 
         # Pitch (y-axis rotation)
         sinp = 2 * (w * y - z * x)
-        if abs(sinp) >= 1:
-            pitch = np.sign(sinp) * np.pi / 2  # Use 90 degrees if out of range
-        else:
-            pitch = np.arctan2(sinp, np.sqrt(1 - sinp * sinp))
+        pitch = math.copysign(math.pi / 2, sinp) if abs(sinp) >= 1 else math.asin(sinp)
 
         # Yaw (z-axis rotation)
         siny_cosp = 2 * (w * z + x * y)
         cosy_cosp = 1 - 2 * (y * y + z * z)
-        yaw = np.arctan2(siny_cosp, cosy_cosp)
+        yaw = math.atan2(siny_cosp, cosy_cosp)
 
         return roll, pitch, yaw
 
@@ -116,10 +116,14 @@ class Quaternion:
         return Quaternion(w, -x, -y, -z)
 
     def normalize(self):
-        norm = np.linalg.norm(self.q)
-        self.q /= norm
+        norm = math.hypot(*self.q)
+        if not norm or not math.isfinite(norm):
+            raise ValueError("a rotation requires a finite, nonzero quaternion")
+        for i in range(4):
+            self.q[i] /= norm
 
     def as_rotation_matrix(self):
+        import numpy as np
         w, x, y, z = self.q
         return np.array([
             [1 - 2*y*y - 2*z*z, 2*x*y - 2*z*w, 2*x*z + 2*y*w],
@@ -136,26 +140,18 @@ class Quaternion:
 
     @staticmethod
     def from_axis_angle(axis, angle):
-        axis = axis / np.linalg.norm(axis)
-        sin_a = np.sin(angle / 2)
-        cos_a = np.cos(angle / 2)
-
-        w = cos_a
-        x = axis[0] * sin_a
-        y = axis[1] * sin_a
-        z = axis[2] * sin_a
-
-        return Quaternion(w, x, y, z)
+        x, y, z = axis
+        norm = math.hypot(x, y, z)
+        if not norm or not math.isfinite(norm):
+            raise ValueError("a rotation axis must be finite and nonzero")
+        scale = math.sin(angle / 2) / norm
+        return Quaternion(math.cos(angle / 2), x * scale, y * scale, z * scale)
 
     @staticmethod
     def from_euler(roll, pitch, yaw):
-        # Correcting the order of application to ZYX (yaw, pitch, roll) for proper aerospace sequence
-        cy = np.cos(yaw * 0.5)
-        sy = np.sin(yaw * 0.5)
-        cp = np.cos(pitch * 0.5)
-        sp = np.sin(pitch * 0.5)
-        cr = np.cos(roll * 0.5)
-        sr = np.sin(roll * 0.5)
+        cy, sy = math.cos(yaw / 2), math.sin(yaw / 2)
+        cp, sp = math.cos(pitch / 2), math.sin(pitch / 2)
+        cr, sr = math.cos(roll / 2), math.sin(roll / 2)
 
         w = cy * cp * cr + sy * sp * sr
         x = cy * cp * sr - sy * sp * cr
@@ -176,16 +172,14 @@ class Quaternion:
         if w < 0.0:
             w = -w
             x = -x; y = -y; z = -z
-        v = np.array([x, y, z], dtype=float)
-        v_norm = np.linalg.norm(v)
+        v_norm = math.hypot(x, y, z)
         if v_norm < 1e-6:
             return Vector3D(0.0, 0.0, 0.0)
-        axis = v / v_norm
-        angle = 2 * math.acos(w)
-        return Vector3D(*(axis * angle))
+        scale = 2 * math.acos(w) / v_norm
+        return Vector3D(x * scale, y * scale, z * scale)
 
 def wrap_angle(x: float) -> float:
     """Normalize angle x to the range [-pi, pi)."""
     return (x + math.pi) % (2 * math.pi) - math.pi
 
-GRAVITY = 9.8 
+GRAVITY = 9.8

@@ -19,6 +19,8 @@ The VQ2 demo exits unsuccessfully if the simulator does not credit that gate.
 ## Flight programs
 
 `miniflight/` defines timestamped observations, commands, feedback and the loop.
+Gyro integration and quaternion arithmetic use only the Python standard library.
+Host tools use NumPy for vector and rotation matrix conversions.
 `target/` owns external connections, lifecycle, recording and replay.
 `racing/` owns perception, map estimation and path planning. The [pilot](racing/pilot.py)
 implements `update(state)`. Its [AI-GP adapter](target/aigp/controllers/vq2.py)
