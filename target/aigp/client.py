@@ -17,7 +17,6 @@ from pymavlink.dialects.v20 import common as mavlink
 from miniflight import Attitude, BodyRates, Command, Frame, Motion, MotorControls, MotorOutputs, Ned, PositionNed, State, VelocityNed
 from miniflight.state import ImuSample, SampleOrder, sample_order
 from target import BaseTarget
-from target.aigp.controllers import Gate
 
 
 @dataclass(frozen=True)
@@ -30,6 +29,17 @@ class RaceTelemetry:
     active_gate_index: int
     last_gate_race_time: int  # unchanged wire value
     received_at: float = 0.0  # host monotonic seconds
+
+
+@dataclass(frozen=True)
+class Gate:
+    """Published NED gate position, wxyz orientation and overall bounds in metres."""
+
+    id: int
+    position: Ned  # native actor/mesh pivot
+    orientation: tuple[float, float, float, float]
+    width: float  # reported overall width in metres
+    height: float  # reported overall height in metres
 
 
 @dataclass(frozen=True)

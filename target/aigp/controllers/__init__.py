@@ -1,24 +1,12 @@
-from dataclasses import dataclass
 import importlib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from miniflight import Command, Frame, Ned, State
+from miniflight import Command, Frame, State
 
 if TYPE_CHECKING:
     from target.aigp.client import Packet
     from target.aigp.native import NativeRaceState
-
-
-@dataclass(frozen=True)
-class Gate:
-    """Published NED gate position, wxyz orientation and overall bounds in metres."""
-
-    id: int
-    position: Ned  # native actor/mesh pivot
-    orientation: tuple[float, float, float, float]
-    width: float  # reported overall width in metres
-    height: float  # reported overall height in metres
 
 
 class BaseController:
