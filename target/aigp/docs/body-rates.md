@@ -133,7 +133,7 @@ Earlier traces document the wire-frame and mode-switching investigation.
 
 ## Python position control
 
-`miniflight.position.position_control` now closes position and attitude feedback
+`miniflight.control.position_control` now closes position and attitude feedback
 using VQ1 motion and attitude. It is stateless PD: position error becomes a bounded
 velocity target, velocity error becomes acceleration, and the thrust direction
 becomes roll/pitch targets. Euler feedback is converted to body rates, including

@@ -4,7 +4,7 @@ import math
 from enum import Enum, auto
 
 from miniflight import BodyRates
-from miniflight.position import PositionConfig, track_velocity, velocity_target
+from miniflight.control import PositionConfig, track_velocity, velocity_target
 from examples.aigp.controllers import BaseController
 from examples.aigp.controllers.r1_gates import Controller as GatePlanner
 

@@ -6,7 +6,7 @@ from enum import Enum, auto
 import json
 from pathlib import Path
 
-from miniflight.position import PositionConfig
+from miniflight.control import PositionConfig
 from tools.replay import Calls
 from examples.aigp.recording import Launcher, ProcessClient, RaceReader, open_trace, packet_data, read_metadata
 from target.aigp.native import sha256

@@ -4,7 +4,7 @@ import json,subprocess,sys
 import time
 import numpy as np
 from miniflight import BodyRates
-from miniflight.position import acceleration_control,quadratic_resistance
+from miniflight.control import acceleration_control,quadratic_resistance
 from tools.profiling import timed
 from examples.aigp.racing.relocalization import locate,bootstrap
 from examples.aigp.controllers.r1_motors import RatePhase

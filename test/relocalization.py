@@ -92,7 +92,7 @@ class RelocalizationTest(unittest.TestCase):
 
     def test_dense_detection_buffer_preserves_the_motion_baseline(self):
         from unittest.mock import patch
-        from miniflight.position import PositionConfig
+        from miniflight.control import PositionConfig
         from miniflight.signals import ImuIncrement,Frame
         from examples.aigp.experiments.camera_imu.unknown_start import ColdInertial
         from examples.aigp.experiments.camera_imu import sensors

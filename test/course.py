@@ -153,7 +153,7 @@ class WireBoundaryTest(unittest.TestCase):
         self.assertEqual(armed_contacts(records,None,None),records)
 
     def test_command_force_matches_thrust_controller_calibration(self):
-        from miniflight.position import PositionConfig,acceleration_control
+        from miniflight.control import PositionConfig,acceleration_control
         from scipy.spatial.transform import Rotation
         config=PositionConfig(.266324,50.6777,thrust_curve=(22.991917337356192,51.97762843873237))
         for acceleration in ([0.,0.,0.],[2.,0.,0.]):

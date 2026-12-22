@@ -8,7 +8,7 @@ from scipy.spatial.transform import Rotation
 
 from miniflight import BodyRates, State
 from miniflight.estimate import stationary_rotation
-from miniflight.position import quadratic_resistance, track_velocity
+from miniflight.control import quadratic_resistance, track_velocity
 from .gate_filter import GateFilter, GateHistory
 from .gate_path import GateCurve, SpeedReference, unit
 from .vision import CAMERA_FROM_BODY, K, aperture_candidates, best_pose, refine

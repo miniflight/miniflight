@@ -59,13 +59,22 @@ fly again to see how the vehicle responds.
 | --- | --- |
 | [signals.py](miniflight/signals.py) | Sensor samples, timestamps and commands |
 | [estimate.py](miniflight/estimate.py) | Accelerometer filtering, gravity alignment and gyro integration |
-| [position.py](miniflight/position.py) | Position and velocity feedback |
-| [control.py](miniflight/control.py) | Rate feedback and motor mixing |
+| [control.py](miniflight/control.py) | Position and velocity feedback, rate control and motor mixing |
 | [vehicle.py](miniflight/vehicle.py) | The receive, update and send loop |
 
-A program implements `update(state)` and keeps its own memory. The [vehicle
-loop](miniflight/vehicle.py) runs it on new inputs. The [AI-GP](target/aigp/README.md)
-and [Liftoff](target/liftoff/README.md) adapters handle their respective simulators.
+A [target](target/__init__.py) reads sensors and sends commands. Each
+[control tick](miniflight/vehicle.py) uses one state snapshot, which can
+contain several IMU samples. A portable program implements `update(state)`. An
+[AI-GP controller](examples/aigp/controllers/README.md) can also use raw packets,
+frames and race events. Each program keeps its own history.
+
+A pilot can request rates directly or use position feedback to compute them.
+[Liftoff](target/liftoff/README.md) accepts rates. [AI-GP](target/aigp/README.md)
+can also take individual motor commands from the Python mixer.
+
+`from miniflight import vehicle` gives you an unbound vehicle for interactive
+use. The AI-GP runner and controller replay each use a separate `Vehicle` instance.
+
 Body rates are in rad/s about forward, right and down axes. Positions and
 velocities are north, east and down in metres and m/s.
 

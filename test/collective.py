@@ -1,6 +1,6 @@
 import unittest
 from miniflight import BodyRates, motor_control
-from miniflight.position import PositionConfig, collective_thrust
+from miniflight.control import PositionConfig, collective_thrust
 from target.aigp import MOTOR_MIX
 
 

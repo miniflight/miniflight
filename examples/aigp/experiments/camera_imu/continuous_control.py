@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 from scipy.spatial.transform import Rotation
 from examples.aigp.racing.gate_path import GateCurve,SpeedReference,unit,crossing_direction
-from miniflight.position import trajectory_acceleration,quadratic_resistance,acceleration_control
+from miniflight.control import trajectory_acceleration,quadratic_resistance,acceleration_control
 from miniflight import BodyRates
 from . import gate_filter_live as joint,sensors
 

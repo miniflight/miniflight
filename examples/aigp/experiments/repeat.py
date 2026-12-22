@@ -12,7 +12,7 @@ import shutil
 import time
 
 from examples.aigp.monitor import write_snapshot
-from miniflight.position import PositionConfig
+from miniflight.control import PositionConfig
 from tools.replay import Calls
 from target.aigp.client import HeartbeatCadence
 from target.aigp.native import BASE, RacePhase, RaceStateReader, launch, sha256

@@ -10,7 +10,7 @@ from scipy.optimize import minimize_scalar
 from scipy.spatial.transform import Rotation, Slerp
 
 from miniflight import BodyRates
-from miniflight.position import GRAVITY, collective_thrust, quadratic_resistance
+from miniflight.control import GRAVITY, collective_thrust, quadratic_resistance
 from examples.aigp.controllers import BaseController
 
 

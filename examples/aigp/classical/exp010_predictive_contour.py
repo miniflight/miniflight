@@ -5,7 +5,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.spatial.transform import Rotation
 
 from miniflight import BodyRates
-from miniflight.position import GRAVITY, collective_thrust
+from miniflight.control import GRAVITY, collective_thrust
 from .exp005_clocked_reference import open_plan
 from .exp007_axial_drag import Controller as AxialDrag
 

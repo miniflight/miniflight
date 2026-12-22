@@ -5,7 +5,7 @@ from enum import Enum, auto
 from common.math import Quaternion, Vector3D
 from miniflight import BodyRates
 from miniflight.estimate import GyroAttitude, stationary_rotation
-from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance, trajectory_acceleration
+from miniflight.control import PositionConfig, acceleration_control, quadratic_resistance, trajectory_acceleration
 from examples.aigp.controllers import BaseController
 from examples.aigp.controllers.r1_gates import GateFollower
 

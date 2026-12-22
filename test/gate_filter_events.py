@@ -2,7 +2,7 @@ import gzip,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 import numpy as np
-from miniflight.position import PositionConfig
+from miniflight.control import PositionConfig
 from miniflight.signals import ImuIncrement
 from examples.aigp.experiments.camera_imu import gate_filter_live,sensors
 from examples.aigp.racing import vision

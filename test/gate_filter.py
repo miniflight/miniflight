@@ -154,7 +154,7 @@ class JointGateTest(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
         from common.math import Quaternion
-        from miniflight.position import PositionConfig
+        from miniflight.control import PositionConfig
         from examples.aigp.experiments.camera_imu import gate_filter_live,course,sensors
         c=object.__new__(gate_filter_live.GateController);c.phase=sensors.Phase.SHIFTING;c.launch_cleared=False;c.signal={}
         c.config=PositionConfig(.27,60.,thrust_curve=(8.,106.));c.inertial=SimpleNamespace(position=np.array([0.,0.,-.1]),rotation=Quaternion.from_euler(0.,-.3,0.))
@@ -296,7 +296,7 @@ class JointGateTest(unittest.TestCase):
         self.assertLess(np.linalg.norm(f.acceleration_measurement(u)[0]-(expected+[0.,0.,-.3])),before)
 
     def test_live_origin_shift_preserves_joint_relative_geometry_and_covariance(self):
-        from miniflight.position import PositionConfig
+        from miniflight.control import PositionConfig
         from examples.aigp.experiments.camera_imu.gate_filter_live import Inertial
         f=filter();observer=Inertial(PositionConfig(.27,60.,thrust_curve=(8.,106.),body_resistance_per_m=(.05,)*3))
         observer.history=GateHistory(f,1.,[0.,0.,0.]);observer.times=[1.];observer.positions=[f.p.copy()]

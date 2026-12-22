@@ -3,7 +3,7 @@
 import numpy as np
 
 from miniflight import BodyRates
-from miniflight.position import GRAVITY, collective_thrust
+from miniflight.control import GRAVITY, collective_thrust
 from .exp010_predictive_contour import Controller as PredictiveContour, constrained_moves, skew
 
 

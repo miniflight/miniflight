@@ -14,7 +14,7 @@ from scipy.spatial.transform import Rotation
 
 from miniflight import BodyRates, Vehicle, run
 from common.io import JsonLines
-from miniflight.position import PositionConfig, acceleration_control, position_control, trajectory_acceleration
+from miniflight.control import PositionConfig, acceleration_control, position_control, trajectory_acceleration
 from target.liftoff.client import SimulatorClient, unity_to_ned
 from target.liftoff.native import RUNTIME, launch
 
