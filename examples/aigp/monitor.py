@@ -1,9 +1,31 @@
-"""Record common Miniflight observations; observing does no file I/O."""
+"""Export AI-GP flight plots and dashboard data."""
 
 import csv
+import json
 from pathlib import Path
 
 from miniflight.state import Motion
+
+
+def write_snapshot(path, data):
+    """Publish one complete view; readers see the previous or next JSON object."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+def chart_data(samples, panels, *, x_key="time_s", x_label="Time (s)"):
+    """Map scalar samples into labelled series; no target or control knowledge."""
+    time = [sample[x_key] for sample in samples]
+    charts = []
+    for title, unit, channels in panels:
+        series = []
+        for label, key in channels:
+            series.append(dict(label=label, x=time, y=[sample.get(key) for sample in samples]))
+        charts.append(dict(title=title, unit=unit, x_label=x_label, series=series))
+    return charts
 
 
 class Monitor:

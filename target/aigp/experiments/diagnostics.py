@@ -2,7 +2,7 @@
 
 import math
 from enum import Enum, auto
-from target.diagnostics import chart_data
+from examples.aigp.monitor import chart_data
 from target.aigp.experiments.recording import ReplayClient
 
 

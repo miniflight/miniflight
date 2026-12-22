@@ -17,7 +17,7 @@ import tempfile
 import time
 
 from miniflight import Ned
-from target.diagnostics import JsonLines, ReaderPhase
+from common.io import JsonLines, ReaderPhase
 from tools.sim import stop_process as _stop_process
 
 

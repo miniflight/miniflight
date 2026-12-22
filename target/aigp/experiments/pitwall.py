@@ -7,7 +7,8 @@ from pathlib import Path
 import shutil
 import time
 
-from target.diagnostics import JsonLines, chart_data, write_snapshot
+from common.io import JsonLines
+from examples.aigp.monitor import chart_data, write_snapshot
 from target.aigp.experiments.diagnostics import Observe, snapshot
 
 

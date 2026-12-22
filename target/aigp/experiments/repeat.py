@@ -11,7 +11,7 @@ import signal
 import shutil
 import time
 
-from target.diagnostics import write_snapshot
+from examples.aigp.monitor import write_snapshot
 from miniflight.position import PositionConfig
 from tools.replay import Calls
 from target.aigp.client import HeartbeatCadence
