@@ -35,6 +35,29 @@ def aperture():
 
 
 class PilotTest(unittest.TestCase):
+    def test_only_declared_gates_require_native_credit(self):
+        def rollout(controller, credits, record=False):
+            client = Mock(connected=True, packets=(), state=stationary(0))
+            client.read.return_value = client.state
+            race = NativeRaceState(True, True, False, 1., credits, -1., 0.)
+            reader = Mock()
+            reader.poll.return_value = (race,)
+            clock = Mock()
+            clock.monotonic.return_value = 0.
+            controller.program.update = Mock(side_effect=StopIteration)
+            make = lambda: controller
+            sim = AIGPSimulator(RecordedController(make, Mock()) if record else make, "vq2.r2",
+                                client=client, clock=clock, race_reader=reader, launcher=lambda *a, **kw: nullcontext())
+            return sim.rollout()
+
+        for record in (False, True):
+            with self.assertRaisesRegex(RuntimeError, "0/1"):
+                rollout(Controller(), 0, record)
+            with self.assertRaisesRegex(RuntimeError, "1/2"):
+                rollout(Controller(gates=2), 1, record)
+            self.assertIsNone(rollout(Controller(), 1, record))
+            self.assertIsNone(rollout(ProgramController(Mock()), 0, record))
+
     def test_replay_uses_only_sent_commands(self):
         dropped, sent = BodyRates(thrust=.2), BodyRates(thrust=.3)
         controller = Mock(spec=BaseController)

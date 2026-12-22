@@ -22,6 +22,7 @@ class Controller(ProgramController):
 
     def __init__(self, *, prior=None, gates=1, track=track_velocity):
         super().__init__(Pilot(CONFIG, prior=prior, gates=gates, track=track))
+        self.required_gates = gates
 
     def observations(self, state):
         return replace(state, motion=None, attitude=None, motors=None)

@@ -181,6 +181,10 @@ class AIGPSimulator:
                 run(read_signals, lambda *signals: update_controller(self.controller, *signals), send_command, hz=self.hz, clock=self.clock)
             except StopIteration:
                 self.read_race(race_reader.poll())
+                required = getattr(self.controller, "required_gates", 0)
+                credited = self.status.active_gate_index if self.status is not None else 0
+                if credited < required:
+                    raise RuntimeError(f"incomplete flight: simulator credited {credited}/{required} gates")
                 return self.status if self.race_phase is RacePhase.FINISHED else None
 
     def save_monitor(self):

@@ -166,6 +166,7 @@ class RecordedController(BaseController):
     def __call__(self):
         self.controller = self.create()
         self.command_sent = getattr(self.controller, "command_sent", None)
+        self.required_gates = getattr(self.controller, "required_gates", 0)
         self.phase = ControllerPhase.READY
         self.record(event="init")
         return self

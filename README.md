@@ -14,7 +14,7 @@ python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 
 VQ1 follows six published gates. The experimental VQ2 demo starts with an empty
 map, estimates the first opening from the camera and IMU, and aims to cross it.
-Check the simulator's gate count to confirm a crossing.
+The VQ2 demo exits unsuccessfully if the simulator does not credit that gate.
 
 ## Flight programs
 
