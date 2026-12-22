@@ -4,9 +4,7 @@ from enum import Enum, auto
 
 from pymavlink.dialects.v20 import common as mavlink
 
-from miniflight import MotorControls, vehicle
-from miniflight.mixer import mix
-from miniflight.rate import rate_control
+from miniflight import MotorControls, motor_control, vehicle
 from target.profiling import timed
 from target.aigp import MOTOR_MIX
 from target.aigp.controllers import BaseController
@@ -52,10 +50,9 @@ class Controller(BaseController):
         self.integral_dt = dt
         if dt > .3:
             raise TimeoutError("rate feedback lost its cadence")
-        self.rate_request = (request.roll_rate, request.pitch_rate, request.yaw_rate)
-        self.torque, integral = rate_control(self.kp, self.ki, self.integral, self.rate_request, self.gyro, dt)
-        self.motor_request = mix(request.thrust, self.torque, MOTOR_MIX)
-        command = MotorControls(self.motor_request)
+        command, self.torque, integral = motor_control(request, self.gyro, self.integral, dt,
+                                                       kp=self.kp, ki=self.ki, coefficients=MOTOR_MIX)
+        self.rate_request, self.motor_request = request.rates, command.outputs
         self.integral, self.time = integral, stamp if post_arm_sample else None
         if self.rate_phase is not RatePhase.WAITING_FOR_ARM_ACK:
             self.rate_phase = RatePhase.INTEGRATING if post_arm_sample else RatePhase.WAITING_FOR_POST_ARM_SAMPLE

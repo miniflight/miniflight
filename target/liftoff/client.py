@@ -92,8 +92,7 @@ class SimulatorClient(BaseTarget):
     def send(self, command):
         if not isinstance(command, BodyRates):
             raise TypeError("Liftoff expects BodyRates")
-        rates = command.roll_rate, command.pitch_rate, command.yaw_rate
-        sticks = tuple(max(-1., min(1., rate / scale)) for rate, scale in zip(rates, self.rate_scale, strict=True))
+        sticks = tuple(max(-1., min(1., rate / scale)) for rate, scale in zip(command.rates, self.rate_scale, strict=True))
         self._send(_STICKS, *sticks, 2. * command.thrust - 1.)
 
     def arm(self):

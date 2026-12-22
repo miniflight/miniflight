@@ -79,12 +79,12 @@ wire channels with zeros. Airborne build-3391 steps reached reported values
 below zero and above one, with corresponding motion changes. These values are
 not RPM, and the tested input range does not establish a maximum force.
 
-The pure [`mix`](../../../miniflight/mixer.py) function takes collective thrust,
+The pure [`mix`](../../../miniflight/control.py) function takes collective thrust,
 three normalized FRD torque efforts, and an airframe coefficient matrix:
 
 ```python
 from miniflight import MotorControls
-from miniflight.mixer import mix
+from miniflight.control import mix
 from target.aigp import MOTOR_MIX  # measured VQ1 build 3391 order
 
 requested = mix(.265, (.0025, 0, 0), MOTOR_MIX)
@@ -94,10 +94,10 @@ command = MotorControls(requested)
 This is a small roll-torque request, not a roll-rate setpoint. `mix` preserves
 raw requests; `r1_motors` sends them unchanged. Requests and native output reports
 are recorded separately. No force-to-RPM calibration is implied.
-[`rate_control`](../../../miniflight/rate.py) supplies PI rate feedback. It takes
+[`rate_control`](../../../miniflight/control.py) supplies PI rate feedback. It takes
 FRD rate error and elapsed device time, returning torque effort and the next
 integral state. [`r1_motors`](../controllers/r1_motors.py) owns that state and
-feeds the result through `mix` and `MotorControls`. Real STM32 sensor/ESC drivers
+calls `motor_control` to combine rate feedback and mixing. Real STM32 sensor/ESC drivers
 remain to be built.
 
 The rate loop uses the newest gyro sample from `HIGHRES_IMU` or `ATTITUDE`, with

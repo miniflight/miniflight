@@ -1,6 +1,31 @@
 # miniflight
 
-Python control routines and vehicle adapters for AI-GP and [Liftoff](target/liftoff/README.md).
+Read and run a flight controller in Python. The simulator supplies measurements
+and accepts actuator commands while we develop the hardware adapters.
+
+## One control step
+
+Run this from the repository root with plain Python. Change the requested roll
+rate or the measured gyro and inspect the four motor requests.
+
+```python
+from miniflight import BodyRates, motor_control
+from target.aigp import MOTOR_MIX
+
+request = BodyRates(roll_rate=1.0, thrust=0.5)
+gyro = (0.5, 0.0, 0.0)  # rad/s, forward/right/down axes
+integral = (0.0, 0.0, 0.0)
+motors, torque, integral = motor_control(
+    request, gyro, integral, dt=0.02,
+    kp=(.025, .025, .03125), ki=(.1, .1, .125), coefficients=MOTOR_MIX,
+)
+print(torque, integral, motors.outputs)
+```
+
+The [control step](miniflight/control.py) reads no clock and performs no I/O.
+Carry the returned integral into the next step. The mixer and gains here are
+specific to VQ1. The [motor demo](target/aigp/controllers/r1_motors.py) uses
+this same function to drive four simulated motors.
 
 ## First flight
 
@@ -8,11 +33,13 @@ Follow the [AI-GP setup](target/aigp/README.md#setup), then run one demo at a ti
 Lean mode opens the local simulator directly without a sign-in.
 
 ```sh
+python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_motors
 python -m target.aigp.simulator vq1.r1 --sim lean --controller r1_body_rates
 python -m target.aigp.simulator vq2.r2 --sim lean --controller vq2
 ```
 
-VQ1 follows six published gates. The experimental VQ2 demo starts with an empty
+Both VQ1 demos follow six published gates. With `r1_body_rates`, the simulator
+handles rate control and mixing. The experimental VQ2 demo starts with an empty
 map, estimates the first opening from the camera and IMU, and aims to cross it.
 The VQ2 demo exits unsuccessfully if the simulator does not credit that gate.
 
