@@ -52,7 +52,10 @@ python -m examples.aigp vq2.r2 --sim lean --controller vq2
 
 The VQ2 pilot takes off from the stationary grid and attempts one gate with
 camera and IMU feedback. It has no saved course. `--sim lean` is the default
-for local launches and needs no account. Add `--headless` to run offscreen.
+for local launches and needs no account. Controller runs use `--headless` by
+default. Pass `--render` to watch the flight or `--plot` to save the trajectory.
+A plot request writes a PNG, CSV and source metadata beside the recording,
+or in `.runtime/rollouts/` if there is no recording.
 Use `--controller zero` only to check connectivity, since it sends zero thrust.
 
 Targets select the build and track and launch straight into the arena.
@@ -88,7 +91,7 @@ python -m test.aigp_regression r1_motors --reference test/fixtures/vq1_r1_35s.np
 with the existing PID follower, then our rate PI and mixer.
 
 The check requires six valid gates, no collisions, motor commands throughout
-the flight, and exact command/signal replay. It uses 50 Hz and a 0.3-second IMU
+the flight, and exact replay of the commands sent. It uses 50 Hz and a 0.3-second IMU
 timeout; the runner sends zero thrust and disarms during cleanup.
 Cleanup waits for a newly received disarmed heartbeat. Missing confirmation fails
 an otherwise successful run; an existing flight error is preserved.

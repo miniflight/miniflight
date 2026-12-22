@@ -1,21 +1,18 @@
 """Run a controller against native AI-GP; this host loop does not step physics."""
 
 from contextlib import ExitStack
-from dataclasses import asdict, replace
+from dataclasses import replace
 from enum import Enum, auto
-import json
 import math
-from pathlib import Path
 import sys
 import time
 
 from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import BodyRates, Vehicle, run
-from examples.aigp.monitor import Monitor
 from examples.aigp.controllers import BaseController, update_controller
 from target.aigp.client import HeartbeatCadence, SimulatorClient
-from target.aigp.native import BASE, TARGETS, RacePhase, RaceStateReader, WireRaceReader, launch
+from target.aigp.native import BASE, TARGETS, RacePhase, RaceStateReader, launch
 
 
 FINISH_WAIT_SECONDS = 5.0
@@ -41,7 +38,7 @@ class AIGPSimulator:
     """Run one controller; own its connection, clock, and race lifecycle."""
 
     def __init__(self, controller, target="vq1.r1", hz=50.0,
-                 timeout=1.0, startup_timeout=120.0, client=None, race_status_path=None, monitor_path=None,
+                 timeout=1.0, startup_timeout=120.0, client=None, race_status_path=None, monitor=None,
                  race_reader=None, clock=time, finish_before=None, launcher=launch, race_status_timeout=None,
                  imu_loss_timeout=None):
         if not math.isfinite(hz) or not 0 < hz < 100:
@@ -71,8 +68,7 @@ class AIGPSimulator:
         self.startup_timeout = startup_timeout
         self.client = SimulatorClient() if client is None else client
         self.vehicle = Vehicle(self.client)
-        self.monitor = Monitor()
-        self.monitor_path = Path(monitor_path) if monitor_path is not None else BASE / ".runtime/rollouts" / f"{target}-{time.time_ns()}.png"
+        self.monitor = monitor
         self.status = None
         self.race_status_path = race_status_path or self.default_race_status_path(target)
         self.race_reader = race_reader
@@ -83,10 +79,12 @@ class AIGPSimulator:
     def default_race_status_path(target):
         return BASE / ".runtime" / TARGETS[target][0] / "race-status.jsonl"
 
-    def rollout(self, attach=False, simulator_args=()):
+    def rollout(self, attach=False, simulator_args=None):
         """Run once; confirmed race status enables control, IMU loss ends it."""
         if self.phase is not RolloutPhase.NEW:
             raise RuntimeError("create a fresh controller and simulator for each rollout")
+        if simulator_args is None:
+            simulator_args = () if attach else ("-RenderOffScreen",)
         self.phase = RolloutPhase.WAITING_FOR_PEER
         with ExitStack() as cleanup:
             cleanup.callback(setattr, self, "phase", RolloutPhase.CLOSED)
@@ -107,7 +105,7 @@ class AIGPSimulator:
                 state = self.vehicle.read(timeout=0)
                 feedback = None if state is None else state.rate_feedback
                 packets = self.client.packets
-                if state is not None and state.motion is not None and (not self.monitor.motion or state.motion != self.monitor.motion[-1]):
+                if self.monitor is not None and state is not None and state.motion is not None:
                     self.monitor.observe(state.motion)
                 heartbeat.send_if_due(self.client, now)
                 if self.phase is RolloutPhase.WAITING_FOR_PEER and self.client.connected:
@@ -179,29 +177,6 @@ class AIGPSimulator:
                 if credited < required:
                     raise RuntimeError(f"incomplete flight: simulator credited {credited}/{required} gates")
                 return self.status if self.race_phase is RacePhase.FINISHED else None
-
-    def save_monitor(self):
-        self.monitor.save(self.monitor_path.with_suffix(".csv"))
-        race = self.status
-        wire_race = isinstance(getattr(self.race_reader, "reader", self.race_reader), WireRaceReader)
-        motion_source = getattr(self.client, "motion_source", "MAVLink.LOCAL_POSITION_NED (privileged)")
-        motion_clock = getattr(self.client, "motion_clock", "LOCAL_POSITION_NED.time_boot_ms / 1000 (seconds)")
-        with self.monitor_path.with_suffix(".sources.json").open("x") as output:
-            json.dump(dict(target=self.target, hz=self.hz, position_samples=len(self.monitor.motion),
-                           position_source=motion_source,
-                           position_frame="local NED metres; velocity in m/s",
-                           device_time=motion_clock,
-                           host_received_at="Packet.received_at (host monotonic seconds)",
-                           reference_source="target/aigp/config/race.lua: mesh bounds centers (privileged)",
-                           reference_frame="local NED metres relative to starting grid",
-                           race_source="public MAVLink" if wire_race else "target/aigp/config/race.lua: engine observations (privileged)",
-                           race_clock="game seconds; received_at is host monotonic receipt time",
-                           clocks_synchronized=False, race_state=None if race is None else asdict(race)), output, indent=2)
-        outcome = "not observed" if race is None else f"completed={race.completed}, valid={race.valid}, gate={race.active_gate_index}"
-        self.monitor.plot(self.monitor_path, () if race is None else race.gate_centers,
-                          title=f"{self.target}: {motion_source}\nRace: {outcome}",
-                          reference_label="Lua mesh bounds centers (privileged)")
-        print(f"Rollout plot: {self.monitor_path}", flush=True)
 
     @property
     def race_phase(self):

@@ -11,6 +11,7 @@ from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import BodyRates, PositionNed
 from examples.aigp.controllers import BaseController
+from examples.aigp.monitor import Monitor
 from examples.aigp.recording import RecordedClient, RecordedController, command_data, read_metadata, recording, replay as replay_controller
 from target.aigp.native import BASE, SHIPPING, sha256
 from examples.aigp.simulator import AIGPSimulator
@@ -178,13 +179,14 @@ def run(path, commands, duration, hz=50, yaw_feedback=False):
         client = DiagnosticClient(record)
         if yaw_feedback:
             controller.record = record
-        sim = AIGPSimulator(RecordedController(lambda: controller, record), client=client, hz=hz, timeout=.3)
+        monitor = Monitor()
+        sim = AIGPSimulator(RecordedController(lambda: controller, record), client=client, hz=hz, timeout=.3, monitor=monitor)
         try:
             sim.rollout()
             if probe.phase is not ProbePhase.DONE:
                 raise RuntimeError("simulator stopped before all probe trials completed")
         finally:
-            sim.save_monitor()
+            monitor.export(sim)
             executable = BASE / ".runtime/vq1" / SHIPPING
             record(event="result", completed=probe.phase is ProbePhase.DONE, connection_closed=not client.connected,
                    executable_sha256=sha256(executable) if executable.is_file() else None)

@@ -44,7 +44,9 @@ python -m examples.aigp.process_replay /tmp/motors.jsonl
 VQ1 supplies pose and gate locations to the example pilot. MiniFlight takes
 its requested rates and the measured gyro, computes four motor commands and
 sends them to the simulator. The simulator owns physics and the race score.
-Add `--headless` to fly offscreen.
+Controller runs are offscreen by default. Add `--render` to watch the simulator.
+Use `--plot` to save a trajectory PNG, a CSV and the source metadata.
+Recording and replay work without the plot.
 
 The recording includes the rate request, measured gyro, integration interval,
 torque, integral and motor outputs. Replay checks the commands against the

@@ -21,7 +21,10 @@ def main(argv=None):
     operation.add_argument("--prepare", choices=VERSIONS, help="extract and configure a simulator without launching it")
     parser.add_argument("--attach", action="store_true", help="control an already running simulator")
     parser.add_argument("--sim", choices=("stock", "lean"), help="stock attaches to an open VQ2 race; lean uses the local adapter")
-    parser.add_argument("--headless", action="store_true", help="render the launched simulator offscreen")
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--headless", action="store_true", help="run offscreen (default with a controller)")
+    display.add_argument("--render", action="store_true", help="show the simulator window")
+    parser.add_argument("--plot", action="store_true", help="export the trajectory plot, CSV and sources")
     parser.add_argument("--hz", type=float)
     parser.add_argument("--startup-timeout", type=float)
     parser.add_argument("--record", type=Path, help="record this program run for full process replay")
@@ -31,8 +34,10 @@ def main(argv=None):
     args = parser.parse_args(argv[:boundary])
     if args.sim is not None and args.target is None:
         parser.error("--sim requires a target")
-    if args.headless and (args.target is None or args.attach or args.sim == "stock"):
-        parser.error("--headless requires a simulator launched by Miniflight")
+    if (args.headless or args.render) and (args.target is None or args.attach or args.sim == "stock"):
+        parser.error("display options require a simulator launched by MiniFlight")
+    if args.plot and not args.controller:
+        parser.error("--plot requires a controller")
     if args.sim == "stock":
         if args.target not in ("vq2.r1", "vq2.r2"):
             parser.error("--sim stock requires a VQ2 target")
@@ -47,7 +52,7 @@ def main(argv=None):
     if args.timesync and args.record is None:
         parser.error("--timesync requires --record")
     simulator_args = argv[boundary + 1:]
-    if args.headless:
+    if args.headless or (args.controller and not args.attach and not args.render):
         simulator_args.insert(0, "-RenderOffScreen")
     if args.prepare:
         if args.controller or simulator_args or args.hz is not None or args.startup_timeout is not None or args.record:
@@ -70,26 +75,32 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGHUP, stop)
     try:
+        if not args.controller:
+            with launch(args.target, simulator_args) as process:
+                status = process.wait()
+            return status if status >= 0 else 128 - status
+
+        monitor = None
+        if args.plot:
+            from examples.aigp.monitor import Monitor
+            monitor = Monitor()
+        controller = load_controller(args.controller)
+        target = args.target or "vq1.r1"
         if args.record:
             from examples.aigp.flight import rollout
             print(f"Recording: {args.record}", flush=True)
-            rollout(args.controller, args.record, target=args.target or "vq1.r1", hz=hz, timeout=1,
-                    controller_type=load_controller(args.controller),
-                    startup_timeout=startup_timeout, camera=True, attach=args.attach, simulator_args=simulator_args,
-                    timesync=args.timesync, wire_race=wire_race)
-        elif args.controller:
-            controller = load_controller(args.controller)
-            sim = AIGPSimulator(controller, args.target or "vq1.r1", hz, startup_timeout=startup_timeout)
+            rollout(args.controller, args.record, target=target, hz=hz, timeout=1, monitor=monitor,
+                    controller_type=controller, startup_timeout=startup_timeout, camera=True,
+                    attach=args.attach, simulator_args=simulator_args, timesync=args.timesync, wire_race=wire_race)
+        else:
+            sim = AIGPSimulator(controller, target, hz, startup_timeout=startup_timeout, monitor=monitor)
             if wire_race:
                 sim.race_reader = WireRaceReader(sim.client)
             try:
                 sim.rollout(attach=args.attach, simulator_args=simulator_args)
             finally:
-                sim.save_monitor()
-        else:
-            with launch(args.target, simulator_args) as process:
-                status = process.wait()
-            return status if status >= 0 else 128 - status
+                if monitor is not None:
+                    monitor.export(sim)
     except KeyboardInterrupt:
         return 130
     except (ImportError, OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as error:

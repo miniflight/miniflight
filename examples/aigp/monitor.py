@@ -1,8 +1,10 @@
 """Export AI-GP flight plots and dashboard data."""
 
 import csv
+from dataclasses import asdict
 import json
 from pathlib import Path
+import time
 
 from miniflight.state import Motion
 
@@ -33,7 +35,34 @@ class Monitor:
         self.motion: list[Motion] = []
 
     def observe(self, motion: Motion):
-        self.motion.append(motion)
+        if not self.motion or self.motion[-1] != motion:
+            self.motion.append(motion)
+
+    def export(self, sim, path=None):
+        from target.aigp.native import BASE, WireRaceReader
+
+        path = Path(path) if path is not None else BASE / ".runtime/rollouts" / f"{sim.target}-{time.time_ns()}.png"
+        self.save(path.with_suffix(".csv"))
+        race = sim.status
+        wire_race = isinstance(getattr(sim.race_reader, "reader", sim.race_reader), WireRaceReader)
+        motion_source = getattr(sim.client, "motion_source", "MAVLink.LOCAL_POSITION_NED (privileged)")
+        motion_clock = getattr(sim.client, "motion_clock", "LOCAL_POSITION_NED.time_boot_ms / 1000 (seconds)")
+        with path.with_suffix(".sources.json").open("x") as output:
+            json.dump(dict(target=sim.target, hz=sim.hz, position_samples=len(self.motion),
+                           position_source=motion_source,
+                           position_frame="local NED metres; velocity in m/s",
+                           device_time=motion_clock,
+                           host_received_at="Packet.received_at (host monotonic seconds)",
+                           reference_source="target/aigp/config/race.lua: mesh bounds centers (privileged)",
+                           reference_frame="local NED metres relative to starting grid",
+                           race_source="public MAVLink" if wire_race else "target/aigp/config/race.lua: engine observations (privileged)",
+                           race_clock="game seconds; received_at is host monotonic receipt time",
+                           clocks_synchronized=False, race_state=None if race is None else asdict(race)), output, indent=2)
+        outcome = "not observed" if race is None else f"completed={race.completed}, valid={race.valid}, gate={race.active_gate_index}"
+        self.plot(path, () if race is None else race.gate_centers,
+                  title=f"{sim.target}: {motion_source}\nRace: {outcome}",
+                  reference_label="Lua mesh bounds centers (privileged)")
+        print(f"Rollout plot: {path}", flush=True)
 
     def save(self, path):
         """Retain independent device and host clocks, NED metres and m/s."""

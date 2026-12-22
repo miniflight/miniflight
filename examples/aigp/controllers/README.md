@@ -61,11 +61,12 @@ The runtime rejects native collision reports before calling the controller.
 Inputs are delivered before GO and at native finish. Commands are sent only
 after GO with fresh rate feedback. Return `BodyRates`, `PositionNed`, `VelocityNed`, `MotorControls`, or `None`
 while waiting for required startup input. Returning `None` after arming ends the
-run; `StopIteration` stops early. A race reset ends the run. Rate feedback loss disarms and
+run. A controller may raise `StopIteration` to stop early. The VQ2 demo also
+requires a gate credit from the simulator. A race reset ends the run. Rate feedback loss disarms and
 starts a bounded finish wait; recovering IMU never resumes control.
 
 `r1_gates` chooses a point beyond the active native mesh center. `r1_body_rates`
-reuses that planner and applies the numerical `position_control` routine.
+passes that target through `velocity_target` and `track_velocity`.
 `r1_motors` keeps that outer controller, then applies rate PI and the measured
 motor mixer. Its integral uses the selected rate sample's clock; repeated samples do not add to it.
 Use `AIGPSimulator(Controller, timeout=.3)` for the tested 50 Hz motor path.

@@ -80,17 +80,17 @@ def flight_controller(name, reference=None, position_config=None, integral_gain=
     return make, signals, reference_duration
 
 
-def rollout(name, trace, camera=False, record_frames=False, signals=None, reference=None, offscreen=False, attach=False,
+def rollout(name, trace, camera=False, record_frames=False, signals=None, reference=None, offscreen=True, attach=False,
             race_reader=None, course_packets=(), position_config=None, integral_gain=0.0, finish_before=None, *,
             target="vq1.r1", hz=50.0, timeout=None, startup_timeout=120.0, simulator_args=None, timesync=False, record_camera=True,
             client_type=ProcessClient, wrap_controller=None, race_status_timeout=None, extra_sources=(), control_inputs=None,
-            imu_loss_timeout=None, wire_race=False, controller_type=None):
+            imu_loss_timeout=None, wire_race=False, controller_type=None, monitor=None):
     trace = Path(trace)
     race_status_path = trace.with_suffix(".native.jsonl")
     if attach and race_reader is None and not wire_race:
         race_status_path = AIGPSimulator.default_race_status_path(target)
     camera = camera or record_frames
-    simulator_args = (("-RenderOffScreen",) if offscreen else ()) if simulator_args is None else tuple(simulator_args)
+    simulator_args = (("-RenderOffScreen",) if offscreen and not attach else ()) if simulator_args is None else tuple(simulator_args)
     reference = None if reference is None else Path(reference)
     make, default_signals, reference_duration = controller_type, motor_signals if name == "r1_motors" else None, None
     if make is None or reference is not None:
@@ -138,15 +138,15 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
         if wire_race:
             race_reader = WireRaceReader(client)
         simulator = AIGPSimulator(RecordedController(make, record, frames=record_frames, signals=signals), target, hz=hz, client=client, timeout=timeout, startup_timeout=startup_timeout,
-                                  race_status_path=race_status_path, monitor_path=trace.with_suffix(".png"), race_reader=RaceReader(calls, race_reader), clock=calls, finish_before=finish_before,
+                                  race_status_path=race_status_path, monitor=monitor, race_reader=RaceReader(calls, race_reader), clock=calls, finish_before=finish_before,
                                   launcher=Launcher(calls), race_status_timeout=race_status_timeout,
                                   imu_loss_timeout=imu_loss_timeout)
         try:
             result = simulator.rollout(attach=attach, simulator_args=simulator_args)
         except Exception:
-            if simulator.monitor.motion:
+            if monitor is not None and monitor.motion:
                 with suppress(OSError):
-                    simulator.monitor.save(trace.with_suffix(".csv"))
+                    monitor.save(trace.with_suffix(".csv"))
             raise
         finally:
             record(event="result", connection_closed=not client.connected,
@@ -154,7 +154,8 @@ def rollout(name, trace, camera=False, record_frames=False, signals=None, refere
                    race=None if simulator.status is None else asdict(simulator.status),
                    executable_sha256=sha256(executable) if executable.is_file() else None)
 
-    simulator.save_monitor()
+    if monitor is not None:
+        monitor.export(simulator, trace.with_suffix(".png"))
     return result, simulator, make, signals
 
 
