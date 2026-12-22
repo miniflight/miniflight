@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from miniflight import BodyRates, State
-from miniflight.attitude import stationary_rotation
+from miniflight.estimate import stationary_rotation
 from miniflight.position import quadratic_resistance, track_velocity
 from .gate_filter import GateFilter, GateHistory
 from .gate_path import GateCurve, SpeedReference, unit

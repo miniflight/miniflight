@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 from common.math import Quaternion
-from miniflight.attitude import stationary_rotation
+from miniflight.estimate import stationary_rotation
 from examples.aigp.racing.gate_filter import GateFilter,GateHistory
 from examples.aigp.racing import gate_filter, vision
 

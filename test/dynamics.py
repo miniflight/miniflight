@@ -104,7 +104,7 @@ class PublicCalibrationTest(unittest.TestCase):
     def test_nearer_partial_target_needs_distinct_images_and_rejects_farther_aperture(self):
         from unittest.mock import patch
         from common.math import Quaternion
-        from miniflight.state import Frame
+        from miniflight.signals import Frame
         from examples.aigp.experiments.camera_imu import sensors,controller
         from examples.aigp.racing import vision
         camera=vision.CAMERA_FROM_BODY.T;near=np.array([15.,0.,3.]);far=np.array([40.,0.,2.])
@@ -152,7 +152,7 @@ class PublicCalibrationTest(unittest.TestCase):
         from unittest.mock import patch,Mock
         from types import SimpleNamespace
         from common.math import Quaternion
-        from miniflight.state import Frame
+        from miniflight.signals import Frame
         from examples.aigp.experiments.camera_imu import sensors
         from examples.aigp.racing import vision
         state=SimpleNamespace(motion=None,attitude=None,imu_increments=(),time=1.)

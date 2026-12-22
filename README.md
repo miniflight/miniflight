@@ -57,10 +57,10 @@ fly again to see how the vehicle responds.
 
 | File | What to change |
 | --- | --- |
-| [control.py](miniflight/control.py) | Commands, rate feedback and mixing |
-| [state.py](miniflight/state.py) | Sensor samples and timestamps |
-| [attitude.py](miniflight/attitude.py) | Gravity initialization and gyro integration |
+| [signals.py](miniflight/signals.py) | Sensor samples, timestamps and commands |
+| [estimate.py](miniflight/estimate.py) | Accelerometer filtering, gravity alignment and gyro integration |
 | [position.py](miniflight/position.py) | Position and velocity feedback |
+| [control.py](miniflight/control.py) | Rate feedback and motor mixing |
 | [vehicle.py](miniflight/vehicle.py) | The receive, update and send loop |
 
 A program implements `update(state)` and keeps its own memory. The [vehicle

@@ -1,6 +1,6 @@
 """Short declared collective pulses in a camera/IMU position hold."""
 import numpy as np
-from miniflight.control import BodyRates
+from miniflight import BodyRates
 from . import gate_filter_live as joint,sensors
 
 

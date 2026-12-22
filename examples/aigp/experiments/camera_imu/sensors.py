@@ -8,7 +8,7 @@ import cv2
 from scipy.spatial.transform import Rotation, Slerp
 from common.math import Quaternion
 
-from miniflight.attitude import gyro_step, stationary_rotation
+from miniflight.estimate import gyro_step, stationary_rotation
 from miniflight.position import PositionConfig, acceleration_control, quadratic_resistance
 from tools.profiling import timed
 from examples.aigp.controllers import BaseController

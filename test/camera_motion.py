@@ -9,7 +9,7 @@ from examples.aigp.experiments.camera_imu.motion import GateMotion
 from examples.aigp.experiments.camera_imu.sensors import Inertial
 from examples.aigp.racing import vision
 from scipy.spatial.transform import Rotation
-from miniflight.state import ImuIncrement
+from miniflight.signals import ImuIncrement
 from examples.aigp.experiments.camera_imu.accuracy import score_estimates
 
 

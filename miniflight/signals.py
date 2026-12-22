@@ -1,10 +1,10 @@
-"""Timestamped observations shared by controllers and target adapters."""
+"""Timestamped observations and commands exchanged with a target."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from math import dist
+import math
 from typing import NamedTuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -47,14 +47,6 @@ class ImuSample(NamedTuple):
     received_at: float  # host monotonic seconds
     acceleration: tuple[float, float, float]  # FRD specific force, m/s²
     gyro: tuple[float, float, float]  # FRD rad/s from the same measurement
-
-
-def reject_acceleration_spike(sample: ImuSample, first, second, limit: float) -> ImuSample:
-    """Compare specific force with the two preceding raw readings, in m/s²."""
-    if not 0. < limit < float("inf"):
-        raise ValueError("acceleration residual limit must be positive and finite")
-    median = tuple(sorted(axis)[1] for axis in zip(first, second, sample.acceleration, strict=True))
-    return sample._replace(acceleration=median) if dist(sample.acceleration, median) > limit else sample
 
 
 class ImuIncrement(NamedTuple):
@@ -145,3 +137,65 @@ class State:
     def rate_feedback(self) -> RateSample | None:
         """Measured IMU angular velocity, retaining its sample and receipt clocks."""
         return None if self.time is None or self.received_at is None or self.gyro is None else RateSample(self.time, self.received_at, self.gyro)
+
+
+@dataclass(frozen=True)
+class BodyRates:
+    """FRD body rates in rad/s and collective thrust in [0, 1]."""
+
+    roll_rate: float = 0.0
+    pitch_rate: float = 0.0
+    yaw_rate: float = 0.0
+    thrust: float = 0.0
+
+    @property
+    def rates(self):
+        return self.roll_rate, self.pitch_rate, self.yaw_rate
+
+    def __post_init__(self):
+        if not all(math.isfinite(v) for v in (*self.rates, self.thrust)):
+            raise ValueError("body rates and thrust must be finite")
+        if not 0.0 <= self.thrust <= 1.0:
+            raise ValueError("thrust must be between 0 and 1")
+
+
+@dataclass(frozen=True)
+class PositionNed:
+    """Local NED position in metres; the target closes the position loop."""
+
+    north: float
+    east: float
+    down: float
+
+    def __post_init__(self):
+        if not all(math.isfinite(v) for v in (self.north, self.east, self.down)):
+            raise ValueError("NED setpoints must be finite")
+
+
+@dataclass(frozen=True)
+class VelocityNed:
+    """Local NED velocity in m/s; the target closes the velocity loop."""
+
+    north: float
+    east: float
+    down: float
+
+    def __post_init__(self):
+        if not all(math.isfinite(v) for v in (self.north, self.east, self.down)):
+            raise ValueError("NED setpoints must be finite")
+
+
+@dataclass(frozen=True)
+class MotorControls:
+    """Motor input values in target order; the target defines their scale and limits."""
+
+    outputs: tuple[float, ...]
+
+    def __post_init__(self):
+        outputs = tuple(self.outputs)
+        if not outputs or any(not math.isfinite(v) for v in outputs):
+            raise ValueError("motor controls must be nonempty and finite")
+        object.__setattr__(self, "outputs", outputs)
+
+
+Command = BodyRates | PositionNed | VelocityNed | MotorControls

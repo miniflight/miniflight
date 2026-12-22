@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json,subprocess,sys
 import time
 import numpy as np
-from miniflight.control import BodyRates
+from miniflight import BodyRates
 from miniflight.position import acceleration_control,quadratic_resistance
 from tools.profiling import timed
 from examples.aigp.racing.relocalization import locate,bootstrap

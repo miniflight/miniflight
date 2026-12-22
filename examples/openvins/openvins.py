@@ -9,7 +9,7 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
-from miniflight.state import Attitude, Frame, ImuSample, Motion, Ned
+from miniflight.signals import Attitude, Frame, ImuSample, Motion, Ned
 
 
 class Estimate(NamedTuple):

@@ -6,7 +6,7 @@ from math import hypot
 import numpy as np
 
 from miniflight import Ned
-from miniflight.attitude import stationary_rotation
+from miniflight.estimate import stationary_rotation
 from examples.aigp.controllers import BaseController
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, aperture_candidates
 

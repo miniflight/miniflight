@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from miniflight.state import Motion
+from miniflight.signals import Motion
 
 
 def write_snapshot(path, data):

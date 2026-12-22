@@ -2,7 +2,7 @@ import json,unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 import numpy as np
-from miniflight.control import BodyRates
+from miniflight import BodyRates
 from examples.aigp.experiments.camera_imu import thrust_control,sensors
 
 

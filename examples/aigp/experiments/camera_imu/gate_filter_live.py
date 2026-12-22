@@ -3,7 +3,7 @@ from bisect import bisect_left
 import numpy as np
 from scipy.spatial.transform import Rotation
 from common.math import Quaternion
-from miniflight.control import BodyRates
+from miniflight import BodyRates
 from examples.aigp.racing.gate_filter import GateFilter,GateHistory
 from tools.profiling import timed
 from . import course,sensors

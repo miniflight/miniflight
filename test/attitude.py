@@ -12,8 +12,8 @@ class AttitudeTest(unittest.TestCase):
     def test_gyro_without_site_packages(self):
         script = """
 import math, sys
-from miniflight.attitude import GyroAttitude, stationary_rotation
-from miniflight.state import RateSample
+from miniflight.estimate import GyroAttitude, stationary_rotation
+from miniflight.signals import RateSample
 
 rotation = stationary_rotation((0, 0, -9.81))
 observer = GyroAttitude(rotation, RateSample(0, 0, (0, 0, 1)))

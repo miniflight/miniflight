@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from miniflight import BodyRates, Frame, State
-from miniflight.state import ImuSample
+from miniflight.signals import ImuSample
 from examples.aigp.racing.pilot import OPENING, Pilot, crossing_speed
 from examples.aigp.racing.vision import CAMERA_FROM_BODY, K
 from examples.aigp.controllers import BaseController, ProgramController

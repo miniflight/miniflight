@@ -1,7 +1,7 @@
 """Expose recorded AIGP producer samples at the Vehicle.read boundary."""
 from dataclasses import replace
 
-from miniflight.state import ImuClock, ImuIncrement
+from miniflight.signals import ImuClock, ImuIncrement
 from examples.aigp.recording import ProcessClient
 
 

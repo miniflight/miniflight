@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
 
-from miniflight.state import Frame
+from miniflight.signals import Frame
 from target.aigp.client import _Camera
 from examples.aigp.racing import vision
 

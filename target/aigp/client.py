@@ -15,7 +15,7 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import common as mavlink
 
 from miniflight import Attitude, BodyRates, Command, Frame, Motion, MotorControls, MotorOutputs, Ned, PositionNed, State, VelocityNed
-from miniflight.state import ImuSample, SampleOrder, sample_order
+from miniflight.signals import ImuSample, SampleOrder, sample_order
 from target import BaseTarget
 
 

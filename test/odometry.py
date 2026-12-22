@@ -4,7 +4,8 @@ import numpy as np
 
 from examples.aigp.racing.odometry import ImuIntegral
 from examples.aigp.racing.joint import solve_window
-from miniflight.state import ImuSample, reject_acceleration_spike
+from miniflight.estimate import reject_acceleration_spike
+from miniflight.signals import ImuSample
 
 
 class IntegralTest(unittest.TestCase):

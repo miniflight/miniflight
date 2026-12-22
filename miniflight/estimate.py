@@ -1,9 +1,17 @@
-"""Attitude estimates from body-frame measurements."""
+"""Accelerometer filtering and attitude estimation from body-frame measurements."""
 
 import math
 
 from common.math import Quaternion
-from miniflight.state import RateSample, SampleOrder, sample_order
+from miniflight.signals import ImuSample, RateSample, SampleOrder, sample_order
+
+
+def reject_acceleration_spike(sample: ImuSample, first, second, limit: float) -> ImuSample:
+    """Compare specific force with the two preceding raw readings, in m/s²."""
+    if not 0. < limit < float("inf"):
+        raise ValueError("acceleration residual limit must be positive and finite")
+    median = tuple(sorted(axis)[1] for axis in zip(first, second, sample.acceleration, strict=True))
+    return sample._replace(acceleration=median) if math.dist(sample.acceleration, median) > limit else sample
 
 
 def stationary_down(acceleration):

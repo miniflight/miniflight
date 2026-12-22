@@ -3,8 +3,7 @@
 import math
 import time
 
-from miniflight.control import BodyRates, Command, PositionNed, VelocityNed
-from miniflight.state import Attitude, Frame, Motion, MotorOutputs, Ned, State  # preserve existing imports
+from miniflight.signals import BodyRates, Command, Ned, PositionNed, State, VelocityNed
 
 
 def run(receive, update, send, *, hz=50, clock=time):

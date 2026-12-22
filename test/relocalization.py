@@ -80,7 +80,7 @@ class RelocalizationTest(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
         from tools.replay import Calls
-        from miniflight.state import ImuIncrement
+        from miniflight.signals import ImuIncrement
         from examples.aigp.experiments.camera_imu import sensors,unknown_start
         model=dict(hover_thrust=.27,thrust_acceleration=60.,thrust_curve=[18.,65.],body_resistance_per_m=[.047]*3)
         with patch.dict(sensors.SETTINGS,position_config=model):gate=unknown_start.ColdGate(Calls())
@@ -93,7 +93,7 @@ class RelocalizationTest(unittest.TestCase):
     def test_dense_detection_buffer_preserves_the_motion_baseline(self):
         from unittest.mock import patch
         from miniflight.position import PositionConfig
-        from miniflight.state import ImuIncrement,Frame
+        from miniflight.signals import ImuIncrement,Frame
         from examples.aigp.experiments.camera_imu.unknown_start import ColdInertial
         from examples.aigp.experiments.camera_imu import sensors
         prior,views,*_=scene();cold=ColdInertial(PositionConfig(.27,60.,thrust_curve=(18.,65.),body_resistance_per_m=(.047,)*3));cold.timing={}

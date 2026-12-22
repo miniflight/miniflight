@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import math
 
-from miniflight.control import BodyRates
+from miniflight.signals import BodyRates
 
 
 Vector3 = tuple[float, float, float]

@@ -2,7 +2,7 @@
 import argparse,gzip,hashlib,json
 from pathlib import Path
 import numpy as np
-from miniflight.attitude import stationary_rotation
+from miniflight.estimate import stationary_rotation
 from examples.aigp.racing.gate_filter import GateFilter,GateHistory
 from examples.aigp.racing import vision
 

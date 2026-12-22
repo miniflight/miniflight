@@ -9,7 +9,7 @@ from pathlib import Path
 from pymavlink.dialects.v20 import common as mavlink
 
 from common.math import Quaternion
-from miniflight.attitude import gyro_step
+from miniflight.estimate import gyro_step
 from target.aigp.native import sha256
 
 

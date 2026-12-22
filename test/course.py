@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from pymavlink.dialects.v20 import common
 
-from miniflight.state import Frame
+from miniflight.signals import Frame
 from tools.replay import Calls
 from examples.aigp.experiments.camera_imu.course import WireClient, GateController, alignment_step, command_specific_force, vertical_bearing
 from examples.aigp.experiments.camera_imu.controller import acquisition_waypoint
@@ -165,7 +165,7 @@ class WireBoundaryTest(unittest.TestCase):
 
     def test_model_prediction_is_not_driven_by_a_bad_wire_acceleration(self):
         from common.math import Quaternion
-        from miniflight.state import ImuIncrement
+        from miniflight.signals import ImuIncrement
         observer=sensors.Inertial();observer.rotation=Quaternion(1.,0.,0.,0.)
         observer.time=0.;observer.gyro=np.zeros(3)
         observer.force_model=lambda body,velocity:np.array([0.,0.,-9.81])
@@ -175,7 +175,7 @@ class WireBoundaryTest(unittest.TestCase):
 
     def test_camera_velocity_learns_a_constant_model_force_bias(self):
         from common.math import Quaternion
-        from miniflight.state import ImuIncrement
+        from miniflight.signals import ImuIncrement
         observer=sensors.Inertial();observer.rotation=Quaternion(1.,0.,0.,0.)
         observer.time=0.;observer.gyro=np.zeros(3)
         observer.force_model=lambda body,velocity:np.array([0.,0.,-9.31])

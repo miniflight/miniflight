@@ -7,7 +7,7 @@ import numpy as np
 import cv2
 
 from miniflight import run
-from miniflight.state import Frame, ImuClock, ImuIncrement
+from miniflight.signals import Frame, ImuClock, ImuIncrement
 from miniflight.position import quadratic_resistance
 from tools.profiling import timed,timing_data
 from target.aigp.client import HeartbeatCadence

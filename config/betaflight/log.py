@@ -25,8 +25,8 @@ def gyro_rows(path):
 def attitude_rows(path):
     """Yield relative time, loop index, FRD gyro deg/s and body-to-start quaternion."""
     from common.math import Quaternion
-    from miniflight.attitude import GyroAttitude
-    from miniflight.state import RateSample
+    from miniflight.estimate import GyroAttitude
+    from miniflight.signals import RateSample
 
     observer = None
     for iteration, time_us, (x, y, z) in gyro_rows(path):

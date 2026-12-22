@@ -11,7 +11,7 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation, Slerp
 
 from common.math import Quaternion
-from miniflight.attitude import gyro_step
+from miniflight.estimate import gyro_step
 from examples.aigp.racing.geometry import landmark_covariance, map_pose, triangulate_views
 from examples.aigp.racing import vision
 from examples.aigp.experiments.patch_track import seeds, track
