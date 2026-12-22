@@ -14,7 +14,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from target.betaflight import blackbox, msp, telemetry
+from config.betaflight import blackbox, msp, telemetry
 
 HERE = Path(__file__).resolve().parent
 
@@ -264,7 +264,7 @@ def main():
     bench = Bench(args.device, replay_name=args.replay.name if args.replay else None)
     target = bench.run
     if args.replay:
-        from target.betaflight.log import attitude_rows
+        from config.betaflight.log import attitude_rows
         try:
             frames = list(attitude_rows(args.replay))
             if not frames:

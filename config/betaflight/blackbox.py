@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 import struct
 
-from target.betaflight import msp
+from . import msp
 
 
 def summary(link):

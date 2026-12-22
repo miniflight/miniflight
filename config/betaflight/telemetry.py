@@ -1,7 +1,7 @@
 """Decode the Betaflight reads used by the bench display."""
 import struct
 
-from target.betaflight import msp
+from . import msp
 
 
 def identity(link):
