@@ -39,7 +39,7 @@ class Program:
             self.phase = ManeuverPhase.MOVING_NORTH
         if self.phase is ManeuverPhase.MOVING_NORTH:
             if feedback.time - self.moving_at < 2:
-                return VelocityNed(-1, 0, 0)
+                return VelocityNed(1, 0, 0)
             self.braking_time = state.motion.time
             self.phase = ManeuverPhase.BRAKING
         elif state.motion.time > self.braking_time and math.hypot(*state.motion.velocity) < .1:
